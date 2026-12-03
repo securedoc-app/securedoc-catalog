@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <script src="https://cdn.jsdelivr.net/gh/securedoc-app/securedoc-libs@main/input-numerico/lib.js"></script>
+  <script src="https://cdn.jsdelivr.net/gh/securedoc-app/securedoc-libs@main/tasa-de-cambio/lib.js"></script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cálculo de Pago</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+  <script src="https://cdn.jsdelivr.net/gh/suarezfco65/securedoc-libs@main/input-numerico/lib.js"></script>
+  <script src="https://cdn.jsdelivr.net/gh/suarezfco65/securedoc-libs@main/tasa-de-cambio/lib.js"></script>
+  <style>
+    body { background:#f6f7fb; }
+    .app-wrap { max-width: 860px; }
+    .tasa-detalle { font-size:.85rem; color:#6c757d; }
+    .view { display:none; }
+    .view.active { display:block; }
+    .card { border:none; box-shadow:0 1px 3px rgba(0,0,0,.08); }
+    .hist-item td, .hist-item th { font-size:.9rem; }
+  </style>
+</head>
+<body>
+  <nav class="navbar navbar-expand bg-white border-bottom mb-4">
+    <div class="container app-wrap">
+      <span class="navbar-brand fw-semibold">💱 Cálculo de Pago</span>
+      <div class="navbar-nav">
+        <button type="button" class="nav-link btn btn-link" id="navCalc">Calculadora</button>
+        <button type="button" class="nav-link btn btn-link" id="navHist">Historial</button>
+      </div>
+    </div>
+  </nav>
+
+  <div class="container app-wrap">
+    <div id="avisoGlobal" class="alert alert-warning d-none" role="alert"></div>
+
+    <!-- ===================== VISTA CALCULADORA ===================== -->
+    <section id="viewCalc" class="view active">
+      <div class="card mb-4">
+        <div class="card-body">
+          <h5 class="card-title mb-3">Calculadora de equivalencias</h5>
+
+          <div class="row g-3">
+            <div class="col-sm-4">
+              <label class="form-label" for="moneda">Moneda de entrada</label>
+              <select id="moneda" class="form-select">
+                <option value="Bolívares">Bolívares (Bs)</option>
+                <option value="Dólares">Dólares (USD)</option>
+                <option value="Euros">Euros (EUR)</option>
+              </select>
+            </div>
+
+            <div class="col-sm-4">
+              <label class="form-label" for="monto">Monto (número o expresión)</label>
+              <input-numero id="monto" min="0" decimals="2" placeholder="Ej: 1500 o (200+50)*3"></input-numero>
+            </div>
+
+            <div class="col-sm-4">
+              <label class="form-label" for="fechaTasa">Fecha de la tasa</label>
+              <input type="date" id="fechaTasa" class="form-control">
+            </div>
+          </div>
+
+          <div class="mt-3">
+            <button type="button" id="btnCalcular" class="btn btn-primary">Calcular</button>
+            <span id="cargando" class="ms-2 text-muted d-none">Consultando tasas…</span>
+          </div>
+
+          <div id="errorCalc" class="alert alert-danger mt-3 d-none" role="alert"></div>
+        </div>
+      </div>
+
+      <div id="panelResultados" class="card d-none">
+        <div class="card-body">
+          <h6 class="card-title" id="resTitulo"></h6>
+          <div class="table-responsive">
+            <table class="table table-sm align-middle mb-0">
+              <thead>
+                <tr>
+                  <th>Equivalencia</th>
+                  <th class="text-end">Monto</th>
+                  <th>Tasa usada</th>
+                </tr>
+              </thead>
+              <tbody id="resBody"></tbody>
+            </table>
+          </div>
+          <div id="resGuardado" class="tasa-detalle mt-2"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== VISTA HISTORIAL ===================== -->
+    <section id="viewHist" class="view">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h5 class="mb-0">Últimas 5 transacciones</h5>
+        <button type="button" id="btnRefrescar" class="btn btn-outline-secondary btn-sm">Refrescar</button>
+      </div>
+      <div id="errorHist" class="alert alert-danger d-none" role="alert"></div>
+      <div id="histVacio" class="text-muted d-none">Aún no hay transacciones guardadas.</div>
+      <div id="histLista"></div>
+    </section>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+  (function () {
+    "use strict";
+
+    var MAX_HIST = 5;
+    var fmtNum = new Intl.NumberFormat("es-VE", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    function fmt(n) {
+      if (n == null || !isFinite(n)) { return "—"; }
+      return fmtNum.format(n);
+    }
+    function round2(n) { return Math.round((Number(n) + Number.EPSILON) * 100) / 100; }
+
+    // ---- Utilidades de UI ----
+    function el(id) { return document.getElementById(id); }
+    function limpiar(node) { while (node.firstChild) { node.removeChild(node.firstChild); } }
+    function mostrarError(node, msg) {
+      node.textContent = msg;
+      node.classList.remove("d-none");
+    }
+    function ocultar(node) { node.classList.add("d-none"); }
+
+    function avisoGlobal(msg) {
+      var a = el("avisoGlobal");
+      a.textContent = msg;
+      a.classList.remove("d-none");
+    }
+
+    // ---- Navegación entre vistas ----
+    function verVista(nombre) {
+      var calc = el("viewCalc"), hist = el("viewHist");
+      if (nombre === "hist") {
+        calc.classList.remove("active");
+        hist.classList.add("active");
+        cargarHistorial();
+      } else {
+        hist.classList.remove("active");
+        calc.classList.add("active");
+      }
+    }
+
+    // ---- Fecha por defecto: hoy (local) en YYYY-MM-DD ----
+    function hoyLocal() {
+      var d = new Date();
+      var mm = String(d.getMonth() + 1).padStart(2, "0");
+      var dd = String(d.getDate()).padStart(2, "0");
+      return d.getFullYear() + "-" + mm + "-" + dd;
+    }
+
+    // ---- Texto de la tasa usada ----
+    function tasaTxt(nombre, r) {
+      var t = nombre + ": " + fmt(r.tasa) + " Bs";
+      if (r.diasRetrocedidos > 0) { t += " (del " + r.fecha + ")"; }
+      return t;
+    }
+
+    // ---- Cálculo de equivalencias (coherencia oficial/oficial, libre/libre) ----
+    function calcularFilas(moneda, monto, rates) {
+      var dOf = rates.dOf, dLi = rates.dLi, eOf = rates.eOf, eLi = rates.eLi;
+
+      if (moneda === "Bolívares") {
+        return [
+          { etiqueta: "Dólar oficial (USD)", valor: monto / dOf.tasa, tasa: tasaTxt("Dólar oficial", dOf) },
+          { etiqueta: "Dólar libre (USD)",   valor: monto / dLi.tasa, tasa: tasaTxt("Dólar libre", dLi) },
+          { etiqueta: "Euro oficial (EUR)",  valor: monto / eOf.tasa, tasa: tasaTxt("Euro oficial", eOf) },
+          { etiqueta: "Euro libre (EUR)",    valor: monto / eLi.tasa, tasa: tasaTxt("Euro libre", eLi) }
+        ];
+      }
+      if (moneda === "Dólares") {
+        return [
+          { etiqueta: "Bolívares (vía oficial)", valor: monto * dOf.tasa, tasa: tasaTxt("Dólar oficial", dOf) },
+          { etiqueta: "Bolívares (vía libre)",   valor: monto * dLi.tasa, tasa: tasaTxt("Dólar libre", dLi) },
+          { etiqueta: "Euro oficial (EUR)",      valor: (monto * dOf.tasa) / eOf.tasa, tasa: tasaTxt("Dólar oficial", dOf) + " · " + tasaTxt("Euro oficial", eOf) },
+          { etiqueta: "Euro libre (EUR)",        valor: (monto * dLi.tasa) / eLi.tasa, tasa: tasaTxt("Dólar libre", dLi) + " · " + tasaTxt("Euro libre", eLi) }
+        ];
+      }
+      // Euros
+      return [
+        { etiqueta: "Bolívares (vía oficial)", valor: monto * eOf.tasa, tasa: tasaTxt("Euro oficial", eOf) },
+        { etiqueta: "Bolívares (vía libre)",   valor: monto * eLi.tasa, tasa: tasaTxt("Euro libre", eLi) },
+        { etiqueta: "Dólar oficial (USD)",     valor: (monto * eOf.tasa) / dOf.tasa, tasa: tasaTxt("Euro oficial", eOf) + " · " + tasaTxt("Dólar oficial", dOf) },
+        { etiqueta: "Dólar libre (USD)",       valor: (monto * eLi.tasa) / dLi.tasa, tasa: tasaTxt("Euro libre", eLi) + " · " + tasaTxt("Dólar libre", dLi) }
+      ];
+    }
+
+    // ---- Pinta la tabla de resultados (sin innerHTML dinámico) ----
+    function pintarResultados(moneda, monto, fecha, filas) {
+      el("resTitulo").textContent = "Equivale a partir de " + fmt(monto) + " " +
+        etiquetaMoneda(moneda) + " (tasa del " + fecha + ")";
+      var body = el("resBody");
+      limpiar(body);
+      filas.forEach(function (f) {
+        var tr = document.createElement("tr");
+        var td1 = document.createElement("td"); td1.textContent = f.etiqueta;
+        var td2 = document.createElement("td"); td2.className = "text-end fw-semibold"; td2.textContent = fmt(f.valor);
+        var td3 = document.createElement("td"); td3.className = "tasa-detalle"; td3.textContent = f.tasa;
+        tr.appendChild(td1); tr.appendChild(td2); tr.appendChild(td3);
+        body.appendChild(tr);
+      });
+      el("panelResultados").classList.remove("d-none");
+    }
+
+    function etiquetaMoneda(m) {
+      if (m === "Bolívares") { return "Bs"; }
+      if (m === "Dólares") { return "USD"; }
+      return "EUR";
+    }
+
+    // ---- Guardar en el historial (SecureDoc) y podar a las últimas 5 ----
+    function guardarYpodar(registro) {
+      if (window.SecureDoc && SecureDoc.context && SecureDoc.context.readOnly) {
+        el("resGuardado").textContent = "Modo solo lectura: el cálculo no se guardó en el historial.";
+        return;
+      }
+      SecureDoc.data.add(registro).then(function () {
+        el("resGuardado").textContent = "Guardado en el historial.";
+        return SecureDoc.data.list({ orderBy: { field: "fechaCalculo", dir: "desc" } });
+      }).then(function (lista) {
+        if (!lista) { return; }
+        // orderBy sin where => permitido; podamos las que sobran de las 5 más recientes.
+        var sobrantes = lista.slice(MAX_HIST);
+        sobrantes.forEach(function (doc) {
+          SecureDoc.data.remove(doc.id).catch(function (e) {
+            avisoGlobal("No se pudo depurar el historial: " + (e && e.message ? e.message : e));
+          });
+        });
+      }).catch(function (e) {
+        el("resGuardado").textContent = "No se pudo guardar en el historial: " +
+          (e && e.message ? e.message : e);
+      });
+    }
+
+    // ---- Acción principal: Calcular ----
+    function onCalcular() {
+      ocultar(el("errorCalc"));
+      var inputMonto = el("monto");
+      var moneda = el("moneda").value;
+      var fecha = el("fechaTasa").value;
+
+      if (!fecha) { mostrarError(el("errorCalc"), "Selecciona una fecha para la tasa."); return; }
+      if (!inputMonto.valid || inputMonto.value == null || !isFinite(inputMonto.value)) {
+        mostrarError(el("errorCalc"), "Ingresa un monto válido (número o expresión aritmética).");
+        return;
+      }
+      var monto = Number(inputMonto.value);
+      if (monto <= 0) { mostrarError(el("errorCalc"), "El monto debe ser mayor que cero."); return; }
+
+      el("cargando").classList.remove("d-none");
+      el("btnCalcular").disabled = true;
+
+      Promise.all([
+        TasaCambio.obtener(fecha, "dolar oficial"),
+        TasaCambio.obtener(fecha, "dolar libre"),
+        TasaCambio.obtener(fecha, "euro oficial"),
+        TasaCambio.obtener(fecha, "euro libre")
+      ]).then(function (r) {
+        var rates = { dOf: r[0], dLi: r[1], eOf: r[2], eLi: r[3] };
+        var filas = calcularFilas(moneda, monto, rates);
+        pintarResultados(moneda, monto, fecha, filas);
+
+        // Registro para el historial: resultados como texto (JSON).
+        var resultadosTxt = JSON.stringify(filas.map(function (f) {
+          return { etiqueta: f.etiqueta, valor: round2(f.valor), tasa: f.tasa };
+        }));
+        guardarYpodar({
+          fechaCalculo: SecureDoc.data.now(),
+          fechaTasa: fecha,
+          monedaEntrada: moneda,
+          montoEntrada: round2(monto),
+          resultados: resultadosTxt
+        });
+      }).catch(function (e) {
+        mostrarError(el("errorCalc"), "No se pudieron obtener las tasas: " +
+          (e && e.message ? e.message : e));
+        el("panelResultados").classList.add("d-none");
+      }).then(function () {
+        el("cargando").classList.add("d-none");
+        el("btnCalcular").disabled = false;
+      });
+    }
+
+    // ---- Historial (solo consulta) ----
+    function cargarHistorial() {
+      ocultar(el("errorHist"));
+      var lista = el("histLista");
+      limpiar(lista);
+      el("histVacio").classList.add("d-none");
+
+      SecureDoc.data.list({ orderBy: { field: "fechaCalculo", dir: "desc" }, limit: MAX_HIST })
+        .then(function (docs) {
+          if (!docs || docs.length === 0) {
+            el("histVacio").classList.remove("d-none");
+            return;
+          }
+          docs.slice(0, MAX_HIST).forEach(function (d) { lista.appendChild(tarjetaHist(d)); });
+        })
+        .catch(function (e) {
+          mostrarError(el("errorHist"), "No se pudo cargar el historial: " +
+            (e && e.message ? e.message : e));
+        });
+    }
+
+    function fechaLegible(iso) {
+      if (!iso) { return "—"; }
+      var d = new Date(iso);
+      if (isNaN(d.getTime())) { return String(iso); }
+      return d.toLocaleString("es-VE");
+    }
+
+    function tarjetaHist(doc) {
+      var card = document.createElement("div");
+      card.className = "card mb-3 hist-item";
+      var body = document.createElement("div");
+      body.className = "card-body";
+
+      var head = document.createElement("div");
+      head.className = "d-flex justify-content-between flex-wrap";
+      var izq = document.createElement("div");
+      izq.className = "fw-semibold";
+      izq.textContent = fmt(doc.montoEntrada) + " " + etiquetaMoneda(doc.monedaEntrada) +
+        " · " + (doc.monedaEntrada || "");
+      var der = document.createElement("div");
+      der.className = "tasa-detalle";
+      der.textContent = "Cálculo: " + fechaLegible(doc.fechaCalculo) + " · Tasa: " + (doc.fechaTasa || "—");
+      head.appendChild(izq); head.appendChild(der);
+      body.appendChild(head);
+
+      var filas = [];
+      try { filas = JSON.parse(doc.resultados || "[]"); } catch (e) { filas = []; }
+
+      var table = document.createElement("table");
+      table.className = "table table-sm mt-2 mb-0";
+      var thead = document.createElement("thead");
+      var trh = document.createElement("tr");
+      ["Equivalencia", "Monto", "Tasa usada"].forEach(function (t, i) {
+        var th = document.createElement("th");
+        th.textContent = t;
+        if (i === 1) { th.className = "text-end"; }
+        trh.appendChild(th);
+      });
+      thead.appendChild(trh);
+      table.appendChild(thead);
+      var tbody = document.createElement("tbody");
+      filas.forEach(function (f) {
+        var tr = document.createElement("tr");
+        var c1 = document.createElement("td"); c1.textContent = f.etiqueta || "";
+        var c2 = document.createElement("td"); c2.className = "text-end"; c2.textContent = fmt(f.valor);
+        var c3 = document.createElement("td"); c3.className = "tasa-detalle"; c3.textContent = f.tasa || "";
+        tr.appendChild(c1); tr.appendChild(c2); tr.appendChild(c3);
+        tbody.appendChild(tr);
+      });
+      table.appendChild(tbody);
+      body.appendChild(table);
+
+      card.appendChild(body);
+      return card;
+    }
+
+    // ---- Arranque: todo dentro de SecureDoc.ready ----
+    function iniciar() {
+      el("fechaTasa").value = hoyLocal();
+      el("btnCalcular").addEventListener("click", onCalcular);
+      el("btnRefrescar").addEventListener("click", cargarHistorial);
+      el("navCalc").addEventListener("click", function () { verVista("calc"); });
+      el("navHist").addEventListener("click", function () { verVista("hist"); });
+    }
+
+    if (typeof SecureDoc === "undefined") {
+      avisoGlobal("No se detectó el entorno SecureDoc: la app no puede leer ni guardar datos.");
+      // Aun así permitimos preparar la interfaz para no romper la carga.
+      document.addEventListener("DOMContentLoaded", iniciar);
+      return;
+    }
+
+    SecureDoc.ready(function () {
+      iniciar();
+      if (SecureDoc.context && SecureDoc.context.readOnly) {
+        avisoGlobal("Estás en modo solo lectura: puedes calcular, pero los cálculos no se guardarán en el historial.");
+      }
+    });
+  })();
+  </script>
+</body>
+</html>
