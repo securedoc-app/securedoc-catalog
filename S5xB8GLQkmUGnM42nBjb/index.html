@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light">
-<meta name="description" content="Traductor: estudio personal de traducción entre español, inglés, francés, italiano y portugués con glosario, historial y favoritos.">
+<meta name="description" content="Traductor: estudio personal de frases entre tus idiomas activos, con glosario, biblioteca y favoritos.">
 <title>Traducir · Traductor</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2317201b'/%3E%3Ccircle cx='32' cy='32' r='23' fill='none' stroke='%23cf4b2c' stroke-width='1.5'/%3E%3Ctext x='32' y='43' text-anchor='middle' font-family='Georgia,serif' font-style='italic' font-size='34' fill='%23f6f1e7'%3ET%3C/text%3E%3C/svg%3E">
 <style>
@@ -145,7 +145,8 @@ button{-webkit-tap-highlight-color:transparent}
 .crumb .slash{color:var(--line-strong)}
 .crumb strong{font-weight:600;color:var(--ink);letter-spacing:.11em}
 .topbar__right{display:flex;align-items:center;gap:18px;min-width:0}
-.service-pill{display:flex;align-items:center;gap:7px;padding:6px 10px;border:1px solid var(--line);border-radius:999px;background:rgba(251,248,241,.58);min-width:0;max-width:260px}
+.service-pill{display:flex;align-items:center;gap:7px;padding:6px 10px;border:1px solid var(--line);border-radius:999px;background:rgba(251,248,241,.58);min-width:0;max-width:260px;cursor:pointer;font-family:var(--sans);text-align:left;transition:border-color .2s,background .2s}
+.service-pill:hover{border-color:var(--line-strong);background:var(--paper-2)}
 .service-pill .dot{width:6px;height:6px;border-radius:50%;background:var(--muted-2);flex:0 0 auto;transition:background .2s}
 .service-pill.is-working .dot{background:var(--gold);animation:pulse 1.2s ease infinite}
 .service-pill.is-ok .dot{background:var(--pine)}
@@ -190,7 +191,27 @@ button{-webkit-tap-highlight-color:transparent}
 .lang-chip:hover{background:rgba(23,32,27,.07)}
 .lang-chip[aria-pressed="true"]{background:var(--ink);color:var(--cream);box-shadow:0 5px 14px -8px rgba(23,32,27,.7)}
 .lang-chip[aria-pressed="true"] .code{color:var(--accent-soft);opacity:.9}
+.lang-chip--extra{box-shadow:inset 0 0 0 1px var(--gold)}
+.lang-chip--extra[aria-pressed="true"]{background:var(--ink);box-shadow:inset 0 0 0 1px var(--gold),0 5px 14px -8px rgba(23,32,27,.7)}
 .lang-chip:disabled{opacity:.5}
+.lang-config{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;background:transparent;padding:6px 10px;margin-left:auto;font-family:var(--mono);font-size:8.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);white-space:nowrap;min-height:32px;transition:border-color .2s,color .2s}
+.lang-config:hover{border-color:var(--ink);color:var(--ink)}
+.lang-config .ico{width:13px;height:13px}
+.lang-config b{color:var(--ink);font-family:var(--mono);font-size:10px;font-weight:700}
+.language-lead{font-size:12px;line-height:1.6;color:var(--muted);margin-bottom:16px}
+.language-groups{display:flex;flex-direction:column;gap:20px}
+.language-group h3{font-family:var(--mono);font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted-2);margin-bottom:8px}
+.language-options{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.language-option{display:flex;align-items:center;gap:8px;min-height:42px;padding:7px 10px;border:1px solid var(--line);border-radius:9px;background:var(--paper-2);cursor:pointer;font-size:11.5px;line-height:1.25;transition:border-color .2s,background .2s,opacity .2s}
+.language-option:hover{border-color:var(--line-strong)}
+.language-option input{width:15px;height:15px;accent-color:var(--pine);flex:0 0 auto;margin:0}
+.language-option .language-option__name{flex:1;min-width:0}
+.language-option .language-option__code{font-family:var(--mono);font-size:8px;letter-spacing:.04em;color:var(--muted-2);text-transform:uppercase;white-space:nowrap}
+.language-option.is-selected{border-color:var(--pine);background:#eef3ec}
+.language-option.is-disabled{opacity:.45;cursor:not-allowed}
+.language-count-line{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px;padding:9px 12px;border:1px solid var(--line);border-radius:9px;background:var(--paper-2);font-size:11px;color:var(--muted)}
+.language-count-line strong{font-family:var(--mono);font-size:14px;color:var(--ink)}
+.language-count-line.is-full{border-color:var(--gold);background:#faf4e6}
 .composer__body{padding:18px 23px 0}
 .field-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:2px}
 .field-head label{font-family:var(--mono);font-size:9px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted-2)}
@@ -399,11 +420,8 @@ kbd{display:inline-flex;align-items:center;justify-content:center;min-width:18px
 
 /* ---------- history ---------- */
 .history-list{display:flex;flex-direction:column;border-top:1px solid var(--line)}
-.hist-row{display:grid;grid-template-columns:76px minmax(0,1fr) auto;gap:16px;align-items:center;padding:16px 6px;border-bottom:1px solid var(--line);cursor:pointer;transition:background .2s,padding .2s;animation:rowIn .4s ease both}
+.hist-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:center;padding:16px 6px;border-bottom:1px solid var(--line);cursor:pointer;transition:background .2s,padding .2s;animation:rowIn .4s ease both}
 .hist-row:hover{background:rgba(251,248,241,.72);padding-left:12px;padding-right:12px}
-.hist-row__date{display:flex;flex-direction:column;gap:1px}
-.hist-row__date strong{font-family:var(--serif);font-size:24px;font-weight:400;line-height:.95;letter-spacing:-.03em}
-.hist-row__date span{font-family:var(--mono);font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted-2)}
 .hist-row__main{min-width:0}
 .hist-row__meta{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-bottom:5px}
 .hist-row__text{font-family:var(--serif);font-size:19px;line-height:1.32;letter-spacing:-.008em;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
@@ -420,9 +438,8 @@ kbd{display:inline-flex;align-items:center;justify-content:center;min-width:18px
 .empty__icon .ico{width:20px;height:20px}
 .empty h3{font-family:var(--serif);font-weight:500;font-size:25px;letter-spacing:-.02em;line-height:1.1;margin-bottom:7px}
 .empty p{max-width:380px;font-size:12px;line-height:1.6;color:var(--muted);margin-bottom:17px}
-.skeleton-row{display:grid;grid-template-columns:76px 1fr;gap:16px;padding:20px 6px;border-bottom:1px solid var(--line)}
+.skeleton-row{display:grid;grid-template-columns:1fr;gap:16px;padding:20px 6px;border-bottom:1px solid var(--line)}
 .skeleton-row__main{display:flex;flex-direction:column;gap:8px}
-.skeleton--date{width:44px;height:32px}
 .skeleton--title{height:16px;width:80%}
 .skeleton--sub{height:10px;width:50%}
 
@@ -518,16 +535,28 @@ kbd{display:inline-flex;align-items:center;justify-content:center;min-width:18px
 .detail-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-family:var(--mono);font-size:9px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted-2);margin-bottom:16px}
 .detail-fav{margin-left:auto}
 .detail-original{background:var(--paper-2);border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:11px;padding:15px 16px;margin-bottom:18px}
-.detail-original .micro-label{margin-bottom:8px;display:block}
+.detail-original__head{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.detail-original__head .micro-label{margin-bottom:0;display:block}
+.detail-original__head .icon-btn{margin-left:auto;width:29px;height:29px;border-color:transparent}
 .detail-original p{font-family:var(--serif);font-size:20px;line-height:1.48;white-space:pre-wrap;overflow-wrap:anywhere}
 .detail-list{display:flex;flex-direction:column;gap:10px}
 .detail-lang{background:var(--paper-2);border:1px solid var(--line);border-radius:11px;padding:13px 14px;border-top:2px solid var(--lang,var(--line))}
 .detail-lang__head{display:flex;align-items:center;gap:7px;margin-bottom:7px}
 .detail-lang__head .lang-badge{width:25px;height:25px;font-size:7.5px}
 .detail-lang__head strong{font-size:11.5px;font-weight:600}
-.detail-lang__head .icon-btn{margin-left:auto;width:29px;height:29px;border-color:transparent}
+.detail-lang__head .icon-btn{width:29px;height:29px;border-color:transparent}
+.detail-lang__actions{margin-left:auto;display:flex;align-items:center;gap:3px}
+.detail-lang__actions .icon-btn{margin-left:0}
 .detail-lang__text{font-family:var(--serif);font-size:16.5px;line-height:1.48;white-space:pre-wrap;overflow-wrap:anywhere}
 .detail-lang__text.is-empty{font-family:var(--sans);font-style:italic;font-size:11px;color:var(--muted-2)}
+.audio-btn{position:relative}
+.audio-btn__stop{display:none}
+.audio-btn.is-speaking{background:var(--ink);border-color:var(--ink);color:var(--cream);transform:none}
+.audio-btn.is-speaking:hover{background:var(--ink);border-color:var(--ink)}
+.audio-btn.is-speaking .audio-btn__play{display:none}
+.audio-btn.is-speaking .audio-btn__stop{display:block}
+.audio-btn.is-speaking::after{content:"";position:absolute;inset:-4px;border:1px solid var(--gold);border-radius:50%;pointer-events:none;animation:pulse 1.5s ease-in-out infinite}
+.audio-btn:disabled::after{display:none}
 .detail-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .delete-link{display:inline-flex;align-items:center;gap:5px;border:0;background:none;color:var(--accent);font-size:11px;font-weight:600;padding:8px 0;min-height:36px}
 .delete-link:hover{text-decoration:underline;text-underline-offset:3px}
@@ -567,7 +596,7 @@ kbd{display:inline-flex;align-items:center;justify-content:center;min-width:18px
 @media (max-width:1040px){
   .view{padding:32px 34px 100px}
   .topbar{padding:0 34px}
-  .hist-row{grid-template-columns:66px minmax(0,1fr) auto;gap:13px}
+  .hist-row{grid-template-columns:minmax(0,1fr) auto;gap:13px}
   .hist-row__date strong{font-size:26px}
 }
 @media (max-width:980px){
@@ -610,7 +639,8 @@ kbd{display:inline-flex;align-items:center;justify-content:center;min-width:18px
   .workbench{gap:12px}
   .composer__top{padding:12px 15px}
   .composer__lang{gap:8px}
-  .lang-switch{width:100%}
+  .lang-switch{order:3;width:100%}
+  .lang-config{order:2;margin-left:auto}
   .lang-chip{flex:1;justify-content:center;padding:7px 6px;font-size:10.5px}
   .composer__body{padding:12px 16px 0}
   #source-text{min-height:118px;max-height:300px;font-size:1.18rem;padding-top:12px}
@@ -638,9 +668,8 @@ kbd{display:inline-flex;align-items:center;justify-content:center;min-width:18px
   .search{flex-basis:100%}
   .select-wrap--compact{flex:1 1 130px;min-width:0}
   .filter-btn{flex:1 1 auto;justify-content:center}
-  .hist-row{grid-template-columns:52px minmax(0,1fr);gap:11px;padding:14px 3px}
+  .hist-row{grid-template-columns:minmax(0,1fr);gap:8px;padding:14px 3px}
   .hist-row__actions{grid-column:1/-1;justify-content:flex-end;margin-top:-4px}
-  .hist-row__date strong{font-size:22px}
   .hist-row__text{font-size:16.5px}
   .hist-row__preview{display:none}
   .recent-row{grid-template-columns:60px minmax(0,1fr) auto;gap:10px}
@@ -692,6 +721,7 @@ kbd{display:inline-flex;align-items:center;justify-content:center;min-width:18px
   .hist-row__actions .icon-btn,.term-card__actions .icon-btn,.cat-card__actions .icon-btn{width:42px;height:42px}
   .result-card__tools .icon-btn{width:40px;height:40px}
   .detail-lang__head .icon-btn{width:40px;height:40px}
+  .detail-original__head .icon-btn{width:40px;height:40px}
   .sheet-close{width:44px;height:44px}
   .toggle{width:44px;height:24px}
   .toggle::after{width:20px;height:20px}
@@ -726,6 +756,8 @@ kbd{display:inline-flex;align-items:center;justify-content:center;min-width:18px
   <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2l1.1-6.2L3 9.6l6.2-.9L12 3Z"/></symbol>
   <symbol id="i-star-fill" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2l1.1-6.2L3 9.6l6.2-.9L12 3Z"/></symbol>
   <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></symbol>
+  <symbol id="i-speaker" viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></symbol>
+  <symbol id="i-stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="1.5" fill="currentColor" stroke="none"/></symbol>
   <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
   <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
   <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></symbol>
@@ -777,7 +809,7 @@ kbd{display:inline-flex;align-items:center;justify-content:center;min-width:18px
           <span class="nav__num">01</span><span class="nav__label">Traducir</span><span class="nav__arrow"><svg class="ico"><use href="#i-arrow"/></svg></span>
         </button>
         <button type="button" class="nav__item" data-screen="historial">
-          <span class="nav__num">02</span><span class="nav__label">Historial y Favoritos</span><span class="nav__arrow"><svg class="ico"><use href="#i-arrow"/></svg></span>
+          <span class="nav__num">02</span><span class="nav__label">Frases guardadas</span><span class="nav__arrow"><svg class="ico"><use href="#i-arrow"/></svg></span>
         </button>
         <button type="button" class="nav__item" data-screen="glosario">
           <span class="nav__num">03</span><span class="nav__label">Glosario</span><span class="nav__arrow"><svg class="ico"><use href="#i-arrow"/></svg></span>
@@ -789,7 +821,7 @@ kbd{display:inline-flex;align-items:center;justify-content:center;min-width:18px
     </div>
     <div class="rail__foot">
       <div class="rail__stats" aria-label="Resumen del estudio">
-        <div><strong id="stat-translations">0</strong><span>traducciones</span></div>
+        <div><strong id="stat-translations">0</strong><span>frases</span></div>
         <div><strong id="stat-terms">0</strong><span>términos activos</span></div>
       </div>
       <div class="session">
@@ -808,11 +840,11 @@ kbd{display:inline-flex;align-items:center;justify-content:center;min-width:18px
       </button>
       <div class="crumb"><span>Estudio</span><span class="slash">/</span><strong id="crumb-current">Traducir</strong></div>
       <div class="topbar__right">
-        <span class="service-pill is-idle" id="service-pill" title="Traducción automática mediante MyMemory">
+        <button type="button" class="service-pill is-idle" id="service-pill" aria-haspopup="dialog" title="Configurar el uso de MyMemory">
           <span class="dot" aria-hidden="true"></span>
           <span id="service-text">MyMemory</span>
           <span class="service-state" id="service-state">listo</span>
-        </span>
+        </button>
         <span class="topbar__date" id="topbar-date">—</span>
       </div>
     </header>
@@ -824,7 +856,7 @@ kbd{display:inline-flex;align-items:center;justify-content:center;min-width:18px
         <header class="page-head">
           <div class="eyebrow"><span class="eyebrow__num">01</span><span>Traducir</span><span class="eyebrow__line"></span></div>
           <h1 class="title" id="title-traducir" tabindex="-1">Cada frase tiene <em>cinco vidas.</em></h1>
-          <p class="lede">Escribe una idea. El estudio la lleva al resto de idiomas y respeta tu vocabulario con el glosario, sin ruido y sin salir de tu espacio.</p>
+          <p class="lede">Escribe una idea. El estudio la lleva al resto de tus idiomas activos y respeta tu vocabulario con el glosario, sin ruido y sin salir de tu espacio.</p>
           <div class="greetings" aria-hidden="true"><span>hola</span><i></i><span>hello</span><i></i><span>bonjour</span><i></i><span>ciao</span><i></i><span>olá</span></div>
         </header>
 
@@ -834,6 +866,10 @@ kbd{display:inline-flex;align-items:center;justify-content:center;min-width:18px
               <div class="composer__lang">
                 <span class="micro-label">Idioma de origen</span>
                 <div class="lang-switch" id="source-langs" role="group" aria-label="Idioma de origen"></div>
+                <button type="button" class="lang-config" id="configure-languages" aria-label="Configurar los idiomas del estudio">
+                  <svg class="ico" aria-hidden="true"><use href="#i-globe"/></svg>
+                  <span>Idiomas</span><b id="language-count">5</b>
+                </button>
               </div>
             </div>
             <div class="composer__body">
@@ -847,7 +883,7 @@ kbd{display:inline-flex;align-items:center;justify-content:center;min-width:18px
               <textarea id="source-text" maxlength="3000" rows="6" spellcheck="true" placeholder="Escribe o pega una frase, un párrafo, una idea…" aria-describedby="text-hint"></textarea>
               <div class="composer__hint" id="text-hint">
                 <span class="shortcut"><kbd>Ctrl</kbd><span>/</span><kbd>⌘</kbd><span>+</span><kbd>↵</kbd><span>para traducir</span></span>
-                <span class="auto-note" id="autosave-note"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>Autoguardado en el historial</span>
+                <span class="auto-note" id="autosave-note"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>Autoguardado en tu biblioteca</span>
               </div>
             </div>
             <div class="composer__foot">
@@ -888,8 +924,8 @@ kbd{display:inline-flex;align-items:center;justify-content:center;min-width:18px
         <div class="after" id="after-section">
           <section id="recent-section" hidden>
             <div class="section-head">
-              <div><p class="micro-label">Archivo reciente</p><h2 class="section-title">Lo último que tradujiste</h2></div>
-              <button type="button" class="link-btn" id="view-all-history">Ver todo el historial <svg class="ico" aria-hidden="true"><use href="#i-arrow"/></svg></button>
+              <div><p class="micro-label">Biblioteca</p><h2 class="section-title">Frases a mano</h2></div>
+              <button type="button" class="link-btn" id="view-all-history">Ver toda la biblioteca <svg class="ico" aria-hidden="true"><use href="#i-arrow"/></svg></button>
             </div>
             <div id="recent-list" class="recent-list"></div>
           </section>
@@ -897,8 +933,8 @@ kbd{display:inline-flex;align-items:center;justify-content:center;min-width:18px
             <div class="how__head"><span class="micro-label">Cómo funciona</span><span class="rule"></span></div>
             <div class="how__grid">
               <article><span class="how__num">01</span><h3>Escribe</h3><p>Una frase o un párrafo. Elige su idioma y, si quieres, una categoría.</p></article>
-              <article><span class="how__num">02</span><h3>Se traduce</h3><p>MyMemory completa los otros cuatro idiomas y el glosario corrige tu vocabulario.</p></article>
-              <article><span class="how__num">03</span><h3>Queda guardado</h3><p>En tu archivo personal, listo para copiar, marcar como favorito o reutilizar.</p></article>
+              <article><span class="how__num">02</span><h3>Se traduce</h3><p>MyMemory completa los demás idiomas de tu selección y el glosario corrige tu vocabulario.</p></article>
+              <article><span class="how__num">03</span><h3>Se queda contigo</h3><p>En tu biblioteca personal, listo para copiar, marcar como favorito o reutilizar.</p></article>
             </div>
           </section>
         </div>
@@ -906,18 +942,18 @@ kbd{display:inline-flex;align-items:center;justify-content:center;min-width:18px
 
       <section class="screen" id="screen-historial" data-screen-panel="historial" hidden>
         <header class="page-head page-head--compact">
-          <div class="eyebrow"><span class="eyebrow__num">02</span><span>Historial y Favoritos</span><span class="eyebrow__line"></span></div>
+          <div class="eyebrow"><span class="eyebrow__num">02</span><span>Frases guardadas</span><span class="eyebrow__line"></span></div>
           <div class="head-row">
-            <h1 class="title" id="title-historial" tabindex="-1">Tu memoria <em>lingüística.</em></h1>
-            <div class="head-stat"><strong id="history-total">0</strong><span>traducciones</span></div>
+            <h1 class="title" id="title-historial" tabindex="-1">Frases que <em>permanecen.</em></h1>
+            <div class="head-stat"><strong id="history-total">0</strong><span>frases</span></div>
           </div>
-          <p class="lede">Cada frase que pasó por el estudio, con sus cuatro versiones. Busca, filtra y vuelve a lo que importa.</p>
+          <p class="lede">No es un historial: es tu biblioteca. Cada frase se queda aquí, con sus versiones, para volver a ella cuando la necesites.</p>
         </header>
         <div class="toolbar">
           <div class="search">
             <svg class="ico" aria-hidden="true"><use href="#i-search"/></svg>
-            <label class="sr-only" for="hist-search">Buscar en el historial</label>
-            <input id="hist-search" type="search" placeholder="Buscar en el historial…" autocomplete="off" spellcheck="false">
+            <label class="sr-only" for="hist-search">Buscar en tu biblioteca</label>
+            <input id="hist-search" type="search" placeholder="Buscar una frase guardada…" autocomplete="off" spellcheck="false">
           </div>
           <div class="select-wrap select-wrap--compact">
             <label class="sr-only" for="hist-lang">Idioma de origen</label>
@@ -932,12 +968,12 @@ kbd{display:inline-flex;align-items:center;justify-content:center;min-width:18px
           <button type="button" class="filter-btn" id="hist-fav" aria-pressed="false"><svg class="ico" aria-hidden="true"><use href="#i-star"/></svg>Favoritos</button>
           <div class="select-wrap select-wrap--compact">
             <label class="sr-only" for="hist-sort">Orden</label>
-            <select id="hist-sort"><option value="recent">Recientes</option><option value="old">Antiguas</option><option value="az">A–Z</option></select>
+            <select id="hist-sort"><option value="az">A–Z</option><option value="recent">Recientes</option><option value="old">Antiguas</option></select>
             <svg class="ico" aria-hidden="true"><use href="#i-chevron-down"/></svg>
           </div>
           <button type="button" class="text-btn" id="hist-clear" hidden>Limpiar filtros</button>
         </div>
-        <div class="list-meta"><span id="hist-count">0 resultados</span><span id="hist-hint">Abre una fila para verla</span></div>
+        <div class="list-meta"><span id="hist-count">0 frases</span><span id="hist-hint">Abre una frase para consultarla</span></div>
         <div id="history-list" class="history-list"></div>
       </section>
 
@@ -991,7 +1027,7 @@ kbd{display:inline-flex;align-items:center;justify-content:center;min-width:18px
           </div>
           <div class="head-stat" hidden><strong id="category-total">0</strong><span>categorías</span></div>
         </header>
-        <div class="info-strip"><svg class="ico" aria-hidden="true"><use href="#i-info"/></svg><span>Una categoría con traducciones o términos asociados no se elimina. Se desactiva para no dejar referencias huérfanas.</span></div>
+        <div class="info-strip"><svg class="ico" aria-hidden="true"><use href="#i-info"/></svg><span>Una categoría con frases o términos asociados no se elimina. Se desactiva para no dejar referencias huérfanas.</span></div>
         <div class="list-meta"><span id="category-count">0 categorías</span><span>Ordenadas por nombre</span></div>
         <div id="category-list" class="cat-grid"></div>
       </section>
@@ -1005,7 +1041,7 @@ kbd{display:inline-flex;align-items:center;justify-content:center;min-width:18px
 
   <nav class="dock" aria-label="Secciones principales">
     <button type="button" class="dock__item is-active" data-screen="traducir"><svg class="ico"><use href="#i-translate"/></svg><span>Traducir</span></button>
-    <button type="button" class="dock__item" data-screen="historial"><svg class="ico"><use href="#i-clock"/></svg><span>Historial</span></button>
+    <button type="button" class="dock__item" data-screen="historial"><svg class="ico"><use href="#i-inbox"/></svg><span>Frases</span></button>
     <button type="button" class="dock__item" data-screen="glosario"><svg class="ico"><use href="#i-book"/></svg><span>Glosario</span></button>
     <button type="button" class="dock__item" data-screen="categorias"><svg class="ico"><use href="#i-tag"/></svg><span>Categorías</span></button>
   </nav>
@@ -1038,19 +1074,57 @@ kbd{display:inline-flex;align-items:center;justify-content:center;min-width:18px
   var TRANSLATE_TIMEOUT = 18000;
   var MAX_HISTORY = 500;
   var LANGUAGES = [
-    { code: 'es', name: 'Español', short: 'ES', field: 'traduccionEspanol', gloss: 'equivalenteEspanol', color: '#b4552d' },
-    { code: 'en', name: 'Inglés', short: 'EN', field: 'traduccionIngles', gloss: 'equivalenteIngles', color: '#2f5a4a' },
-    { code: 'fr', name: 'Francés', short: 'FR', field: 'traduccionFrances', gloss: 'equivalenteFrances', color: '#5b4a7c' },
-    { code: 'it', name: 'Italiano', short: 'IT', field: 'traduccionItaliano', gloss: 'equivalenteItaliano', color: '#8a6a2a' },
-    { code: 'pt', name: 'Portugués', short: 'PT', field: 'traduccionPortugues', gloss: 'equivalentePortugues', color: '#2d5c70' }
+    { code: 'es', name: 'Español', short: 'ES', color: '#b4552d', group: 'Europa' },
+    { code: 'en', name: 'Inglés', short: 'EN', color: '#2f5a4a', group: 'Europa' },
+    { code: 'fr', name: 'Francés', short: 'FR', color: '#5b4a7c', group: 'Europa' },
+    { code: 'de', name: 'Alemán', short: 'DE', color: '#6e4a2d', group: 'Europa' },
+    { code: 'it', name: 'Italiano', short: 'IT', color: '#8a6a2a', group: 'Europa' },
+    { code: 'pt', name: 'Portugués', short: 'PT', color: '#2d5c70', group: 'Europa' },
+    { code: 'nl', name: 'Neerlandés', short: 'NL', color: '#b06a2c', group: 'Europa' },
+    { code: 'pl', name: 'Polaco', short: 'PL', color: '#7a3f4f', group: 'Europa' },
+    { code: 'sv', name: 'Sueco', short: 'SV', color: '#3f6b7a', group: 'Europa' },
+    { code: 'da', name: 'Danés', short: 'DA', color: '#4e5a30', group: 'Europa' },
+    { code: 'fi', name: 'Finés', short: 'FI', color: '#2d5c70', group: 'Europa' },
+    { code: 'el', name: 'Griego', short: 'EL', color: '#8a6a2a', group: 'Europa' },
+    { code: 'cs', name: 'Checo', short: 'CS', color: '#7a4b2a', group: 'Europa' },
+    { code: 'ro', name: 'Rumano', short: 'RO', color: '#5b4a7c', group: 'Europa' },
+    { code: 'hu', name: 'Húngaro', short: 'HU', color: '#6e4a2d', group: 'Europa' },
+    { code: 'ca', name: 'Catalán', short: 'CA', color: '#b4552d', group: 'Europa' },
+    { code: 'zh-CN', name: 'Chino simplificado', short: 'ZH', color: '#a83a20', group: 'Asia y Oriente Medio' },
+    { code: 'zh-TW', name: 'Chino tradicional', short: 'ZH', color: '#7a3f4f', group: 'Asia y Oriente Medio' },
+    { code: 'ja', name: 'Japonés', short: 'JA', color: '#5b4a7c', group: 'Asia y Oriente Medio' },
+    { code: 'ko', name: 'Coreano', short: 'KO', color: '#2f5a4a', group: 'Asia y Oriente Medio' },
+    { code: 'ar', name: 'Árabe', short: 'AR', color: '#8a6a2a', group: 'Asia y Oriente Medio' },
+    { code: 'ru', name: 'Ruso', short: 'RU', color: '#2d5c70', group: 'Asia y Oriente Medio' },
+    { code: 'tr', name: 'Turco', short: 'TR', color: '#7a4b2a', group: 'Asia y Oriente Medio' },
+    { code: 'hi', name: 'Hindi', short: 'HI', color: '#8a6a2a', group: 'Asia y Oriente Medio' },
+    { code: 'vi', name: 'Vietnamita', short: 'VI', color: '#2f5a4a', group: 'Asia y Oriente Medio' },
+    { code: 'th', name: 'Tailandés', short: 'TH', color: '#5b4a7c', group: 'Asia y Oriente Medio' },
+    { code: 'id', name: 'Indonesio', short: 'ID', color: '#2d5c70', group: 'Asia y Oriente Medio' }
   ];
+  var DEFAULT_LANGUAGE_CODES = ['es', 'en', 'fr', 'it', 'pt'];
+  var MAX_LANGUAGES = 5;
+  var MIN_LANGUAGES = 2;
+  var LEGACY_TRANSLATION_FIELDS = {
+    es: 'traduccionEspanol', en: 'traduccionIngles', fr: 'traduccionFrances',
+    it: 'traduccionItaliano', pt: 'traduccionPortugues'
+  };
+  var LEGACY_GLOSS_FIELDS = {
+    es: 'equivalenteEspanol', en: 'equivalenteIngles', fr: 'equivalenteFrances',
+    it: 'equivalenteItaliano', pt: 'equivalentePortugues'
+  };
   var LANG_BY = {};
   LANGUAGES.forEach(function (l) { LANG_BY[l.code] = l; });
-  var GLOSS_FIELDS = {};
-  LANGUAGES.forEach(function (l) { GLOSS_FIELDS[l.code] = l.gloss; });
-  var SCREEN_LABELS = { traducir: 'Traducir', historial: 'Historial y Favoritos', glosario: 'Glosario', categorias: 'Categorías' };
+  var SPEECH_LOCALES = {
+    es: 'es-ES', en: 'en-US', fr: 'fr-FR', de: 'de-DE', it: 'it-IT', pt: 'pt-BR',
+    nl: 'nl-NL', pl: 'pl-PL', sv: 'sv-SE', da: 'da-DK', fi: 'fi-FI', el: 'el-GR',
+    cs: 'cs-CZ', ro: 'ro-RO', hu: 'hu-HU', ca: 'ca-ES', 'zh-CN': 'zh-CN', 'zh-TW': 'zh-TW',
+    ja: 'ja-JP', ko: 'ko-KR', ar: 'ar-SA', ru: 'ru-RU', tr: 'tr-TR', hi: 'hi-IN',
+    vi: 'vi-VN', th: 'th-TH', id: 'id-ID'
+  };
+  var SCREEN_LABELS = { traducir: 'Traducir', historial: 'Frases guardadas', glosario: 'Glosario', categorias: 'Categorías' };
   var CAT_COLORS = ['#b4552d', '#2f5a4a', '#5b4a7c', '#8a6a2a', '#2d5c70', '#7a3f4f', '#4e5a30', '#6e4a2d'];
-  var ENTITY_LABEL = { traducciones: 'traducciones', categorias: 'categorías', terminos: 'términos del glosario' };
+  var ENTITY_LABEL = { traducciones: 'frases', categorias: 'categorías', terminos: 'términos del glosario' };
 
   /* ============================================================
      Estado
@@ -1067,18 +1141,24 @@ kbd{display:inline-flex;align-items:center;justify-content:center;min-width:18px
   };
   var state = {
     screen: 'traducir',
+    languages: DEFAULT_LANGUAGE_CODES.slice(),
     sourceLang: 'es',
     categoryId: '',
     readOnly: false,
     busy: false,
     progress: { done: 0, total: 4 },
+    languageSettingsId: null,
+    languageSettingsLoaded: false,
+    contactEmail: '',
+    languageSaving: false,
+    languageSettingsError: '',
     current: null,
     stale: false,
     service: 'idle',
     alertDismissed: false,
     retrying: '',
     filters: {
-      history: { q: '', lang: '', cat: '', fav: false, sort: 'recent' },
+      history: { q: '', lang: '', cat: '', fav: false, sort: 'az' },
       glossary: { q: '', cat: '', status: 'all' }
     },
     historyLimit: 20,
@@ -1099,6 +1179,7 @@ kbd{display:inline-flex;align-items:center;justify-content:center;min-width:18px
   var storeTimer = null;
   var dateTimer = null;
   var uidCounter = 0;
+  var audioState = { key: '', token: 0, utterance: null };
 
   /* ============================================================
      Utilidades DOM seguras
@@ -1212,6 +1293,266 @@ kbd{display:inline-flex;align-items:center;justify-content:center;min-width:18px
   function langName(code) {
     var l = LANG_BY[code];
     return l ? l.name : str(code) || '—';
+  }
+
+  function isValidContactEmail(value) {
+    return /^[^\s@]+@[^\s@]+$/.test(str(value).trim());
+  }
+
+  function normalizedContactEmail() {
+    var value = str(state.contactEmail).trim();
+    return isValidContactEmail(value) ? value : '';
+  }
+
+  /* ============================================================
+     Audio: lectura de cada versión en su idioma
+     ============================================================ */
+  function isSpeechSupported() {
+    return typeof window !== 'undefined' &&
+      'speechSynthesis' in window &&
+      typeof window.SpeechSynthesisUtterance === 'function';
+  }
+
+  function speechLocaleFor(code) {
+    return SPEECH_LOCALES[code] || code;
+  }
+
+  function audioKeyFor(code, text) {
+    var value = str(text);
+    var hash = 0;
+    for (var i = 0; i < value.length; i++) {
+      hash = ((hash << 5) - hash + value.charCodeAt(i)) | 0;
+    }
+    return code + ':' + value.length + ':' + hash;
+  }
+
+  function speechVoiceFor(code) {
+    if (!isSpeechSupported()) return null;
+    var locale = speechLocaleFor(code).toLowerCase();
+    var prefix = locale.split('-')[0];
+    var voices = [];
+    try { voices = window.speechSynthesis.getVoices() || []; } catch (e) { return null; }
+    var exact = null;
+    var sameLanguage = null;
+    Array.prototype.slice.call(voices).forEach(function (voice) {
+      var voiceLang = str(voice.lang).replace(/_/g, '-').toLowerCase();
+      if (!exact && voiceLang === locale) exact = voice;
+      if (!sameLanguage && voiceLang.split('-')[0] === prefix) sameLanguage = voice;
+    });
+    return exact || sameLanguage || null;
+  }
+
+  function applyAudioButtonState(button) {
+    if (!button || button.disabled) return;
+    var speaking = !!audioState.key && button.dataset.audioKey === audioState.key;
+    var name = button.dataset.audioName || 'este idioma';
+    button.classList.toggle('is-speaking', speaking);
+    button.setAttribute('aria-pressed', String(speaking));
+    button.title = speaking ? 'Detener audio en ' + name : 'Escuchar en ' + name;
+    button.setAttribute('aria-label', speaking ? 'Detener audio en ' + name : 'Escuchar en ' + name);
+  }
+
+  function syncAudioButtons() {
+    var buttons = document.querySelectorAll('[data-audio-key]');
+    for (var i = 0; i < buttons.length; i++) applyAudioButtonState(buttons[i]);
+  }
+
+  function stopSpeech() {
+    audioState.token += 1;
+    var hadAudio = !!audioState.key;
+    audioState.key = '';
+    audioState.utterance = null;
+    if (hadAudio) syncAudioButtons();
+    if (isSpeechSupported()) {
+      try { window.speechSynthesis.cancel(); } catch (e) { /* noop */ }
+    }
+  }
+
+  function toggleSpeech(getText, code, name, button) {
+    if (!isSpeechSupported()) { toast('Este navegador no permite reproducir audio.', 'info'); return; }
+    var text = str(typeof getText === 'function' ? getText() : getText).trim();
+    if (!text) { toast('No hay texto para escuchar.', 'info'); return; }
+    var key = audioKeyFor(code, text);
+    if (audioState.key === key) { stopSpeech(); return; }
+    stopSpeech();
+    var token = audioState.token;
+    var utterance;
+    try {
+      utterance = new window.SpeechSynthesisUtterance(text);
+    } catch (e) {
+      toast('No se pudo preparar el audio.', 'error');
+      return;
+    }
+    utterance.lang = speechLocaleFor(code);
+    utterance.rate = 1;
+    utterance.pitch = 1;
+    utterance.volume = 1;
+    var voice = speechVoiceFor(code);
+    var voices = [];
+    try { voices = window.speechSynthesis.getVoices() || []; } catch (e) { voices = []; }
+    if (voice) utterance.voice = voice;
+    else if (voices.length) toast('No hay una voz instalada para ' + name + '; se usará la voz predeterminada del sistema.', 'info');
+    utterance.onstart = function () {
+      if (audioState.token !== token) return;
+      audioState.key = key;
+      audioState.utterance = utterance;
+      if (button) button.dataset.audioKey = key;
+      syncAudioButtons();
+    };
+    utterance.onend = function () {
+      if (audioState.token !== token) return;
+      audioState.key = '';
+      audioState.utterance = null;
+      syncAudioButtons();
+    };
+    utterance.onerror = function (event) {
+      if (audioState.token !== token) return;
+      audioState.key = '';
+      audioState.utterance = null;
+      syncAudioButtons();
+      var reason = event && event.error ? String(event.error) : '';
+      if (reason !== 'canceled' && reason !== 'interrupted') {
+        toast('No se pudo reproducir el audio en ' + name + '.', 'error');
+      }
+    };
+    audioState.key = key;
+    audioState.utterance = utterance;
+    if (button) button.dataset.audioKey = key;
+    syncAudioButtons();
+    try {
+      window.speechSynthesis.speak(utterance);
+    } catch (err) {
+      audioState.key = '';
+      audioState.utterance = null;
+      syncAudioButtons();
+      toast('No se pudo reproducir el audio: ' + errorText(err), 'error');
+    }
+  }
+
+  function buildAudioButton(getText, code, name, extraClass) {
+    var button = el('button', 'icon-btn audio-btn' + (extraClass ? ' ' + extraClass : ''));
+    button.type = 'button';
+    button.dataset.audioLang = code;
+    button.dataset.audioName = name;
+    button.dataset.audioKey = audioKeyFor(code, typeof getText === 'function' ? getText() : getText);
+    button.setAttribute('aria-pressed', 'false');
+    button.setAttribute('aria-label', 'Escuchar en ' + name);
+    button.title = 'Escuchar en ' + name;
+    button.appendChild(icon('speaker', 'audio-btn__play'));
+    button.appendChild(icon('stop', 'audio-btn__stop'));
+    if (!isSpeechSupported()) {
+      button.disabled = true;
+      button.title = 'Este navegador no permite reproducir audio.';
+      button.setAttribute('aria-label', 'Audio no disponible en este navegador');
+      return button;
+    }
+    button.addEventListener('click', function (e) {
+      if (e) e.stopPropagation();
+      toggleSpeech(getText, code, name, button);
+    });
+    applyAudioButtonState(button);
+    return button;
+  }
+
+  function activeLanguages() {
+    return state.languages.map(function (code) { return LANG_BY[code]; }).filter(Boolean);
+  }
+
+  function isActiveLanguage(code) {
+    return state.languages.indexOf(code) >= 0;
+  }
+
+  function targetLanguagesFor(sourceCode) {
+    return activeLanguages().filter(function (l) { return l.code !== sourceCode; });
+  }
+
+  function sanitizeLanguageCodes(codes) {
+    var seen = {};
+    var out = [];
+    (Array.isArray(codes) ? codes : []).forEach(function (code) {
+      if (!isLangCode(code) || seen[code]) return;
+      seen[code] = true;
+      out.push(code);
+    });
+    if (out.length < MIN_LANGUAGES) return DEFAULT_LANGUAGE_CODES.slice();
+    return out.slice(0, MAX_LANGUAGES);
+  }
+
+  function recordTranslations(record) {
+    var map = {};
+    if (record && record.traducciones && typeof record.traducciones === 'object' && !Array.isArray(record.traducciones)) {
+      Object.keys(record.traducciones).forEach(function (code) {
+        if (isLangCode(code) && hasText(record.traducciones[code])) map[code] = str(record.traducciones[code]);
+      });
+    }
+    Object.keys(LEGACY_TRANSLATION_FIELDS).forEach(function (code) {
+      if (!map[code] && record) {
+        var legacy = record[LEGACY_TRANSLATION_FIELDS[code]];
+        if (hasText(legacy)) map[code] = str(legacy);
+      }
+    });
+    if (record && hasText(record.textoOriginal) && record.idiomaOrigen && !map[record.idiomaOrigen]) {
+      map[record.idiomaOrigen] = str(record.textoOriginal);
+    }
+    return map;
+  }
+
+  function translationText(record, code) {
+    if (!record) return '';
+    if (record.idiomaOrigen === code) return str(record.textoOriginal);
+    var map = recordTranslations(record);
+    return map[code] || '';
+  }
+
+  function translationMapForRecord(record) {
+    return recordTranslations(record);
+  }
+
+  function pruneTranslationMap(map, sourceCode) {
+    var out = {};
+    Object.keys(map || {}).forEach(function (code) {
+      if (isLangCode(code) && hasText(map[code])) out[code] = str(map[code]);
+    });
+    if (sourceCode && hasText(map && map[sourceCode])) out[sourceCode] = str(map[sourceCode]);
+    // Las frases pueden conservar versiones de idiomas que ya no están activos.
+    // Si el documento crece demasiado, se limita a los idiomas activos + el original.
+    if (JSON.stringify(out).length > 50000) {
+      var limited = {};
+      state.languages.forEach(function (code) { if (out[code]) limited[code] = out[code]; });
+      if (sourceCode && out[sourceCode]) limited[sourceCode] = out[sourceCode];
+      out = limited;
+    }
+    return out;
+  }
+
+  function mergedTranslationMap(baseRecord, currentMap, sourceCode) {
+    var merged = Object.assign({}, baseRecord ? recordTranslations(baseRecord) : {}, currentMap || {});
+    return pruneTranslationMap(merged, sourceCode);
+  }
+
+  function termEquivalences(term) {
+    var map = {};
+    if (term && term.equivalencias && typeof term.equivalencias === 'object' && !Array.isArray(term.equivalencias)) {
+      Object.keys(term.equivalencias).forEach(function (code) {
+        if (isLangCode(code) && hasText(term.equivalencias[code])) map[code] = str(term.equivalencias[code]);
+      });
+    }
+    Object.keys(LEGACY_GLOSS_FIELDS).forEach(function (code) {
+      if (!map[code] && term) {
+        var legacy = term[LEGACY_GLOSS_FIELDS[code]];
+        if (hasText(legacy)) map[code] = str(legacy);
+      }
+    });
+    return map;
+  }
+
+  function getEquivalent(term, code) {
+    if (!term) return '';
+    return termEquivalences(term)[code] || '';
+  }
+
+  function languageCodesForSettings() {
+    return state.languages.slice();
   }
 
   function errorText(err) {
@@ -1342,8 +1683,9 @@ kbd{display:inline-flex;align-items:center;justify-content:center;min-width:18px
 
   function termHasTargetEquivalent(t) {
     if (!t) return false;
-    return LANGUAGES.some(function (l) {
-      return l.code !== str(t.idiomaBase) && hasText(t[l.gloss]);
+    var eq = termEquivalences(t);
+    return activeLanguages().some(function (l) {
+      return l.code !== str(t.idiomaBase) && hasText(eq[l.code]);
     });
   }
 
@@ -1388,6 +1730,7 @@ kbd{display:inline-flex;align-items:center;justify-content:center;min-width:18px
      Paneles (dialog)
      ============================================================ */
   function openSheet(opts) {
+    stopSpeech();
     if (!dom.sheet) return;
     if (dom.sheet.open) { try { dom.sheet.close(); } catch (e) { /* noop */ } }
     dom.sheet.classList.toggle('sheet--center', !!opts.center);
@@ -1414,12 +1757,14 @@ kbd{display:inline-flex;align-items:center;justify-content:center;min-width:18px
   }
 
   function closeSheet() {
+    stopSpeech();
     if (dom.sheet && dom.sheet.open) {
       try { dom.sheet.close(); } catch (e) { /* noop */ }
     }
   }
 
   function askConfirm(opts) {
+    stopSpeech();
     return new Promise(function (resolve) {
       var dlg = el('dialog', 'confirm');
       dlg.setAttribute('aria-modal', 'true');
@@ -1503,6 +1848,8 @@ kbd{display:inline-flex;align-items:center;justify-content:center;min-width:18px
       app: must('app'),
       view: must('view'),
       sourceLangs: must('source-langs'),
+      configureLanguages: must('configure-languages'),
+      languageCount: must('language-count'),
       sourceText: must('source-text'),
       charCount: must('char-count'),
       clearText: must('clear-text'),
@@ -1607,6 +1954,7 @@ kbd{display:inline-flex;align-items:center;justify-content:center;min-width:18px
     renderScreen('traducir');
     refreshChrome();
     startData();
+    loadLanguageSettings();
     hideBoot();
   }
 
@@ -1735,6 +2083,7 @@ kbd{display:inline-flex;align-items:center;justify-content:center;min-width:18px
         renderRecent();
         renderAfter();
       } else if (state.screen === 'historial') {
+        buildHistoryFilters();
         populateHistoryCategoryFilter();
         renderHistoryList();
       } else if (state.screen === 'glosario') {
@@ -1754,11 +2103,16 @@ kbd{display:inline-flex;align-items:center;justify-content:center;min-width:18px
   function buildLanguageChips() {
     clear(dom.sourceLangs);
     dom.langButtons = [];
-    LANGUAGES.forEach(function (l) {
+    var langs = activeLanguages();
+    if (state.sourceLang && !isActiveLanguage(state.sourceLang) && LANG_BY[state.sourceLang]) {
+      langs = langs.concat([LANG_BY[state.sourceLang]]);
+    }
+    langs.forEach(function (l) {
       var b = el('button', 'lang-chip');
       b.type = 'button';
       b.dataset.lang = l.code;
-      b.title = 'Traducir desde ' + l.name;
+      b.title = 'Traducir desde ' + l.name + (isActiveLanguage(l.code) ? '' : ' · idioma original de la frase cargada');
+      if (!isActiveLanguage(l.code)) b.classList.add('lang-chip--extra');
       b.setAttribute('aria-pressed', String(state.sourceLang === l.code));
       b.appendChild(el('span', 'code', l.short));
       b.appendChild(el('span', 'name', l.name));
@@ -1768,14 +2122,31 @@ kbd{display:inline-flex;align-items:center;justify-content:center;min-width:18px
     });
   }
 
-  function buildHistoryFilters() {
-    var fragment = document.createDocumentFragment();
-    LANGUAGES.forEach(function (l) {
-      var o = el('option', null, l.name);
-      o.value = l.code;
-      fragment.appendChild(o);
+  function languageFilterCodes() {
+    var set = {};
+    state.languages.forEach(function (code) { set[code] = true; });
+    store.traducciones.forEach(function (t) {
+      if (t && isLangCode(t.idiomaOrigen)) set[t.idiomaOrigen] = true;
     });
-    dom.histLang.appendChild(fragment);
+    return LANGUAGES.filter(function (l) { return set[l.code]; }).map(function (l) { return l.code; });
+  }
+
+  function buildHistoryFilters() {
+    var currentValue = dom.histLang.value || '';
+    clear(dom.histLang);
+    var all = el('option', null, 'Todos los idiomas');
+    all.value = '';
+    dom.histLang.appendChild(all);
+    languageFilterCodes().forEach(function (code) {
+      var o = el('option', null, langName(code));
+      o.value = code;
+      dom.histLang.appendChild(o);
+    });
+    dom.histLang.value = currentValue;
+    if (dom.histLang.value !== currentValue) {
+      state.filters.history.lang = '';
+      dom.histLang.value = '';
+    }
   }
 
   function bindEvents() {
@@ -1795,6 +2166,8 @@ kbd{display:inline-flex;align-items:center;justify-content:center;min-width:18px
     dom.clearText.addEventListener('click', clearComposer);
     dom.translateBtn.addEventListener('click', performTranslation);
     dom.categorySelect.addEventListener('change', onCategoryChange);
+    dom.configureLanguages.addEventListener('click', openLanguageSettings);
+    dom.servicePill.addEventListener('click', openMyMemorySettings);
     dom.manageCategories.addEventListener('click', function () { goTo('categorias', true); });
     dom.manageGlossary.addEventListener('click', function () { goTo('glosario', true); });
     dom.viewAllHistory.addEventListener('click', function () { goTo('historial', true); });
@@ -1918,7 +2291,421 @@ kbd{display:inline-flex;align-items:center;justify-content:center;min-width:18px
     dom.servicePill.classList.remove('is-idle', 'is-working', 'is-ok', 'is-error');
     dom.servicePill.classList.add('is-' + state.service);
     txt(dom.serviceState, labels[state.service] || 'listo');
-    dom.servicePill.title = detail || 'Traducción automática mediante MyMemory';
+    var usageMode = normalizedContactEmail() ? 'uso identificado · 50.000 caracteres/día' : 'uso anónimo · 5.000 caracteres/día';
+    dom.servicePill.title = (detail ? detail + ' · ' : '') + 'MyMemory · ' + usageMode;
+  }
+
+  /* ============================================================
+     Idiomas del estudio
+     ============================================================ */
+  function refreshLanguageCount() {
+    if (dom.languageCount) txt(dom.languageCount, state.languages.length);
+  }
+
+  function rebuildLanguageUI() {
+    refreshLanguageCount();
+    buildLanguageChips();
+    buildHistoryFilters();
+    updateTranslateDisabled();
+    if (state.screen === 'traducir') {
+      updateCategoryOptions();
+      renderTranslateArea();
+      renderAfter();
+    } else if (state.screen === 'historial') {
+      buildHistoryFilters();
+      populateHistoryCategoryFilter();
+      renderHistoryList();
+    } else if (state.screen === 'glosario') {
+      populateGlossaryCategoryFilter();
+      renderGlossaryList();
+    } else {
+      renderCategoryList();
+    }
+    refreshChrome();
+  }
+
+  function loadLanguageSettings() {
+    if (!bridge || !bridge.data || typeof bridge.data.list !== 'function') {
+      state.languageSettingsLoaded = true;
+      rebuildLanguageUI();
+      return;
+    }
+    bridge.data.list({ where: [['entidad', '==', 'Ajuste']], limit: 1 }).then(function (rows) {
+      var doc = Array.isArray(rows) && rows.length ? rows[0] : null;
+      if (doc) {
+        state.languageSettingsId = doc.id || null;
+        state.contactEmail = isValidContactEmail(doc.emailContacto) ? str(doc.emailContacto).trim() : '';
+        if (Array.isArray(doc.idiomas) && doc.idiomas.length) {
+          state.languages = sanitizeLanguageCodes(doc.idiomas);
+        } else {
+          state.languages = DEFAULT_LANGUAGE_CODES.slice();
+        }
+      } else {
+        state.languages = DEFAULT_LANGUAGE_CODES.slice();
+        state.contactEmail = '';
+      }
+      state.languageSettingsLoaded = true;
+      if (!isActiveLanguage(state.sourceLang) && !(state.current && state.current.idiomaOrigen === state.sourceLang)) {
+        state.sourceLang = state.languages[0];
+      }
+      setService(state.service);
+      rebuildLanguageUI();
+    }).catch(function (err) {
+      state.languageSettingsLoaded = true;
+      state.languageSettingsError = errorText(err);
+      rebuildLanguageUI();
+    });
+  }
+
+  function applyNewLanguageList(codes) {
+    stopSpeech();
+    state.languages = sanitizeLanguageCodes(codes);
+    if (!isActiveLanguage(state.sourceLang) && !(state.current && state.current.idiomaOrigen === state.sourceLang)) {
+      state.sourceLang = state.languages[0];
+    }
+    rebuildLanguageUI();
+  }
+
+  function backfillCurrentLanguages() {
+    var c = state.current;
+    if (!c || c.manual || state.busy) return;
+    var missing = targetLanguagesFor(c.idiomaOrigen).filter(function (l) { return !hasText(c.results[l.code]); });
+    if (!missing.length) {
+      renderTranslateArea();
+      return;
+    }
+    c.languageBackfill = true;
+    c.languageBackfillErrors = {};
+    c.languageBackfillAdded = 0;
+    if (!c.errors) c.errors = {};
+    updateTranslateDisabled();
+    renderTranslateArea();
+    updateComposerStatus();
+    Promise.all(missing.map(function (lang) {
+      var prep = prepareGlossaryForTarget(c.textoOriginal, lang.code);
+      return requestTranslation(prep.masked, c.idiomaOrigen, lang.code).then(function (raw) {
+        var applied = applyGlossaryToTranslation(raw, prep);
+        c.results[lang.code] = applied.text;
+        if (c.applied) c.applied[lang.code] = applied.count;
+        delete c.errors[lang.code];
+        c.languageBackfillAdded += 1;
+      }).catch(function (err) {
+        c.errors[lang.code] = friendlyTranslateError(err);
+        c.languageBackfillErrors[lang.code] = c.errors[lang.code];
+      });
+    })).then(function () {
+      c.languageBackfill = false;
+      updateTranslateDisabled();
+      var patch = { traducciones: mergedTranslationMap(c.savedId ? findTranslationById(c.savedId) : null, c.results, c.idiomaOrigen) };
+      var local = c.savedId ? findTranslationById(c.savedId) : null;
+      if (local) local.traducciones = patch.traducciones;
+      if (c.savedId && !state.readOnly && c.languageBackfillAdded > 0) {
+        bridge.data.update(c.savedId, patch).catch(function (err) {
+          toast('Los idiomas se completaron en pantalla, pero no se pudieron guardar: ' + errorText(err), 'error');
+        });
+      }
+      scheduleStoreChange();
+      renderTranslateArea();
+      updateComposerStatus();
+      if (c.languageBackfillAdded > 0) {
+        toast('Frase completada con ' + c.languageBackfillAdded + (c.languageBackfillAdded === 1 ? ' idioma nuevo.' : ' idiomas nuevos.'), 'success');
+      }
+      if (Object.keys(c.languageBackfillErrors).length) {
+        toast('No se pudieron completar todos los idiomas nuevos.', 'error');
+      }
+      var targets = targetLanguagesFor(c.idiomaOrigen);
+      if (!state.readOnly && !c.savedId && targets.every(function (l) { return hasText(c.results[l.code]); })) {
+        autoSaveCurrent();
+      }
+    });
+  }
+
+  function openLanguageSettings() {
+    if (!state.languageSettingsLoaded) { toast('Estamos cargando la configuración guardada. Inténtalo en un segundo.', 'info'); return; }
+    if (state.languageSaving || state.busy) return;
+    if (state.current && (state.current.saving || state.current.languageBackfill)) return;
+    var selected = state.languages.slice();
+    var body = el('div');
+    var lead = el('p', 'language-lead');
+    lead.textContent = 'Elige los idiomas con los que trabaja tu estudio. Puedes tener hasta cinco activos. Al añadir uno, las frases que consultes se completarán automáticamente; al quitarlo, dejará de mostrarse en la biblioteca.';
+    body.appendChild(lead);
+
+    var countLine = el('div', 'language-count-line');
+    var countText = el('span');
+    var countStrong = el('strong', null, String(selected.length));
+    countText.appendChild(countStrong);
+    countText.appendChild(document.createTextNode(' de ' + MAX_LANGUAGES + ' idiomas activos'));
+    countLine.appendChild(countText);
+    var countHint = el('span', null, selected.length >= MAX_LANGUAGES ? 'Límite alcanzado' : 'Máximo ' + MAX_LANGUAGES);
+    countLine.appendChild(countHint);
+    body.appendChild(countLine);
+
+    var errorBox = el('div', 'form-error');
+    errorBox.setAttribute('role', 'alert');
+    body.appendChild(errorBox);
+
+    if (state.readOnly) {
+      var ro = el('div', 'note-box');
+      ro.appendChild(icon('lock'));
+      ro.appendChild(el('span', null, 'Sesión de solo lectura: puedes consultar la configuración, pero no cambiarla.'));
+      body.appendChild(ro);
+    }
+
+    var groupsWrap = el('div', 'language-groups');
+    var checkboxes = {};
+    var rows = {};
+    ['Europa', 'Asia y Oriente Medio'].forEach(function (groupName) {
+      var group = el('div', 'language-group');
+      group.appendChild(el('h3', null, groupName === 'Europa' ? 'Lenguas europeas' : 'Asia y Oriente Medio'));
+      var options = el('div', 'language-options');
+      LANGUAGES.filter(function (l) { return l.group === groupName; }).forEach(function (lang) {
+        var label = el('label', 'language-option');
+        var input = el('input');
+        input.type = 'checkbox';
+        input.value = lang.code;
+        input.checked = selected.indexOf(lang.code) >= 0;
+        input.disabled = state.readOnly;
+        var name = el('span', 'language-option__name', lang.name);
+        var code = el('span', 'language-option__code', lang.code.toUpperCase());
+        label.appendChild(input);
+        label.appendChild(name);
+        label.appendChild(code);
+        label.classList.toggle('is-selected', input.checked);
+        input.addEventListener('change', function () {
+          if (input.checked) {
+            if (selected.length >= MAX_LANGUAGES) { input.checked = false; return; }
+            if (selected.indexOf(lang.code) < 0) selected.push(lang.code);
+          } else {
+            selected = selected.filter(function (code) { return code !== lang.code; });
+          }
+          refreshSelection();
+        });
+        checkboxes[lang.code] = input;
+        rows[lang.code] = label;
+        options.appendChild(label);
+      });
+      group.appendChild(options);
+      groupsWrap.appendChild(group);
+    });
+    body.appendChild(groupsWrap);
+
+    var note = el('div', 'note-box');
+    note.appendChild(icon('info'));
+    note.appendChild(el('span', null, 'La biblioteca guarda las frases para siempre. Los idiomas nuevos se traducen automáticamente al abrir una frase. Los que quites dejan de mostrarse, pero sus versiones se conservan para cuando vuelvas a activarlos.'));
+    body.appendChild(note);
+
+    function refreshSelection() {
+      var atMax = selected.length >= MAX_LANGUAGES;
+      countStrong.textContent = String(selected.length);
+      countLine.classList.toggle('is-full', atMax);
+      countHint.textContent = atMax ? 'Límite alcanzado' : 'Máximo ' + MAX_LANGUAGES;
+      Object.keys(checkboxes).forEach(function (code) {
+        var on = selected.indexOf(code) >= 0;
+        checkboxes[code].checked = on;
+        checkboxes[code].disabled = state.readOnly || (atMax && !on);
+        rows[code].classList.toggle('is-selected', on);
+        rows[code].classList.toggle('is-disabled', atMax && !on);
+      });
+      submit.disabled = state.readOnly || selected.length < MIN_LANGUAGES || selected.length > MAX_LANGUAGES;
+      if (selected.length < MIN_LANGUAGES) {
+        errorBox.textContent = 'Elige al menos dos idiomas.';
+        errorBox.classList.add('is-visible');
+      } else {
+        errorBox.textContent = '';
+        errorBox.classList.remove('is-visible');
+      }
+    }
+
+    var footer = el('div');
+    footer.style.display = 'contents';
+    var cancel = actionBtn('Cancelar', 'btn btn--ghost', closeSheet, null);
+    var submit = actionBtn('Guardar idiomas', 'btn btn--primary', function () {
+      if (state.readOnly) { toast('La sesión está en modo solo lectura.', 'info'); return; }
+      var ordered = LANGUAGES.filter(function (l) { return selected.indexOf(l.code) >= 0; }).map(function (l) { return l.code; });
+      if (ordered.length < MIN_LANGUAGES || ordered.length > MAX_LANGUAGES) {
+        errorBox.textContent = 'Elige entre dos y cinco idiomas.';
+        errorBox.classList.add('is-visible');
+        return;
+      }
+      state.languageSaving = true;
+      submit.disabled = true;
+      txt(submit, 'Guardando…');
+      var doc = { entidad: 'Ajuste', idiomas: ordered, emailContacto: state.contactEmail || '', actualizadoEn: nowIso() };
+      var op = state.languageSettingsId ? bridge.data.update(state.languageSettingsId, doc) : bridge.data.add(doc);
+      Promise.resolve(op).then(function (res) {
+        if (!state.languageSettingsId && res && res.id) state.languageSettingsId = res.id;
+        state.languageSaving = false;
+        closeSheet();
+        applyNewLanguageList(ordered);
+        toast('Idiomas del estudio actualizados.', 'success');
+        backfillCurrentLanguages();
+      }).catch(function (err) {
+        state.languageSaving = false;
+        submit.disabled = false;
+        txt(submit, 'Guardar idiomas');
+        errorBox.textContent = 'No se pudieron guardar los idiomas: ' + errorText(err);
+        errorBox.classList.add('is-visible');
+      });
+    }, 'check');
+    submit.disabled = state.readOnly || selected.length < MIN_LANGUAGES;
+    footer.appendChild(cancel);
+    footer.appendChild(submit);
+
+    refreshSelection();
+    openSheet({
+      eyebrow: 'Configuración',
+      title: 'Idiomas del estudio',
+      body: body,
+      footer: footer,
+      focus: 'input[type="checkbox"]:checked'
+    });
+  }
+
+  function openMyMemorySettings() {
+    if (!state.languageSettingsLoaded) { toast('Estamos cargando la configuración guardada. Inténtalo en un segundo.', 'info'); return; }
+    var body = el('div');
+    var form = el('form');
+    form.noValidate = true;
+    body.appendChild(form);
+    var errorBox = el('div', 'form-error');
+    errorBox.setAttribute('role', 'alert');
+    form.appendChild(errorBox);
+
+    var lead = el('p', 'language-lead');
+    lead.textContent = 'MyMemory permite 5.000 caracteres al día sin identificarte y 50.000 si indicas un correo de contacto válido. El correo no es una contraseña: sirve para que MyMemory pueda contactarte si hay problemas y para identificar tu uso.';
+    form.appendChild(lead);
+
+    var modeLine = el('div', 'language-count-line');
+    var modeText = el('span');
+    modeText.appendChild(el('strong', null, normalizedContactEmail() ? 'Identificado' : 'Anónimo'));
+    modeText.appendChild(document.createTextNode(normalizedContactEmail() ? ' · hasta 50.000 caracteres/día' : ' · hasta 5.000 caracteres/día'));
+    modeLine.appendChild(modeText);
+    modeLine.appendChild(el('span', null, 'Uso actual'));
+    form.appendChild(modeLine);
+
+    var emailField = el('div', 'field');
+    var emailId = uniqueId('contact-email');
+    var emailLabel = el('label', 'field__label', 'Correo de contacto para uso identificado');
+    emailLabel.htmlFor = emailId;
+    emailField.appendChild(emailLabel);
+    var emailInput = el('input', 'input');
+    emailInput.type = 'email';
+    emailInput.id = emailId;
+    emailInput.value = state.contactEmail || '';
+    emailInput.placeholder = 'nombre@dominio.com';
+    emailInput.autocomplete = 'email';
+    emailInput.spellcheck = false;
+    emailInput.disabled = state.readOnly;
+    emailField.appendChild(emailInput);
+    emailField.appendChild(el('p', 'field__hint', 'Déjalo vacío para usar el modo anónimo. Un correo válido activa el límite identificado de 50.000 caracteres al día.'));
+    form.appendChild(emailField);
+
+    var secureDocNote = el('div', 'note-box');
+    secureDocNote.appendChild(icon('info'));
+    secureDocNote.appendChild(el('span', null, 'SecureDoc no comparte automáticamente el correo de tu cuenta con esta app. Escríbelo aquí si quieres usar el modo identificado. Se guarda en tu espacio privado de SecureDoc.'));
+    form.appendChild(secureDocNote);
+
+    var privacyNote = el('div', 'note-box');
+    privacyNote.appendChild(icon('lock'));
+    var privacyText = el('span');
+    privacyText.appendChild(document.createTextNode('El correo se envía a MyMemory como parámetro '));
+    privacyText.appendChild(el('b', null, 'de'));
+    privacyText.appendChild(document.createTextNode(' en cada traducción. Aparece en la petición de red, igual que el texto que traduces. No se incluye en tus frases ni en el código.'));
+    privacyNote.appendChild(privacyText);
+    form.appendChild(privacyNote);
+
+    var limitLink = el('a', 'link-btn', 'Ver los límites oficiales de MyMemory');
+    limitLink.href = 'https://mymemory.translated.net/doc/usagelimits.php';
+    limitLink.target = '_blank';
+    limitLink.rel = 'noopener noreferrer';
+    form.appendChild(limitLink);
+
+    if (state.readOnly) {
+      var ro = el('div', 'note-box');
+      ro.appendChild(icon('lock'));
+      ro.appendChild(el('span', null, 'Sesión de solo lectura: puedes consultar el modo de uso, pero no cambiarlo.'));
+      form.appendChild(ro);
+    }
+
+    var savingEmail = false;
+    function showError(message) {
+      errorBox.textContent = message;
+      errorBox.classList.add('is-visible');
+    }
+    function clearError() {
+      errorBox.textContent = '';
+      errorBox.classList.remove('is-visible');
+    }
+    function refreshMode() {
+      var value = emailInput.value.trim();
+      var valid = !value || isValidContactEmail(value);
+      clearError();
+      modeText.textContent = '';
+      modeText.appendChild(el('strong', null, valid && value ? 'Identificado' : 'Anónimo'));
+      modeText.appendChild(document.createTextNode(valid && value ? ' · hasta 50.000 caracteres/día' : ' · hasta 5.000 caracteres/día'));
+      modeLine.classList.toggle('is-full', !!value && valid);
+      saveBtn.disabled = state.readOnly || !valid || savingEmail;
+      if (value && !valid) {
+        errorBox.textContent = 'Escribe un correo válido, por ejemplo nombre@dominio.com.';
+        errorBox.classList.add('is-visible');
+      }
+    }
+    emailInput.addEventListener('input', refreshMode);
+
+    function saveEmail(e) {
+      if (e) e.preventDefault();
+      if (savingEmail) return;
+      if (state.readOnly) { toast('La sesión está en modo solo lectura.', 'info'); return; }
+      var email = emailInput.value.trim();
+      if (email && !isValidContactEmail(email)) {
+        showError('Escribe un correo válido, por ejemplo nombre@dominio.com.');
+        emailInput.focus();
+        return;
+      }
+      savingEmail = true;
+      saveBtn.disabled = true;
+      txt(saveBtn, 'Guardando…');
+      var doc = {
+        entidad: 'Ajuste',
+        idiomas: state.languages.slice(),
+        emailContacto: email,
+        actualizadoEn: nowIso()
+      };
+      var op = state.languageSettingsId ? bridge.data.update(state.languageSettingsId, doc) : bridge.data.add(doc);
+      Promise.resolve(op).then(function (res) {
+        if (!state.languageSettingsId && res && res.id) state.languageSettingsId = res.id;
+        state.contactEmail = email;
+        savingEmail = false;
+        closeSheet();
+        setService(state.service);
+        updateComposerStatus();
+        toast(email ? 'Uso identificado activado. MyMemory amplía el límite a 50.000 caracteres/día.' : 'Uso anónimo activado (5.000 caracteres/día).', 'success');
+      }).catch(function (err) {
+        savingEmail = false;
+        saveBtn.disabled = false;
+        txt(saveBtn, 'Guardar');
+        showError('No se pudo guardar el correo: ' + errorText(err));
+      });
+    }
+    form.addEventListener('submit', saveEmail);
+
+    var footer = el('div');
+    footer.style.display = 'contents';
+    var cancel = actionBtn('Cancelar', 'btn btn--ghost', closeSheet, null);
+    var saveBtn = actionBtn('Guardar', 'btn btn--primary', function () { saveEmail(); }, 'check');
+    saveBtn.disabled = state.readOnly;
+    footer.appendChild(cancel);
+    footer.appendChild(saveBtn);
+
+    openSheet({
+      eyebrow: 'Servicio de traducción',
+      title: 'Uso de MyMemory',
+      body: body,
+      footer: footer,
+      center: true,
+      focus: 'input[type="email"]'
+    });
+    refreshMode();
   }
 
   /* ============================================================
@@ -1926,6 +2713,7 @@ kbd{display:inline-flex;align-items:center;justify-content:center;min-width:18px
      ============================================================ */
   function goTo(key, focusHeading) {
     if (!SCREEN_LABELS[key]) return;
+    stopSpeech();
     var changed = state.screen !== key;
     renderScreen(key);
     if (changed) {
@@ -1988,7 +2776,7 @@ kbd{display:inline-flex;align-items:center;justify-content:center;min-width:18px
       ro.appendChild(icon('lock'));
       var roBody = el('div', 'alert__body');
       roBody.appendChild(el('h3', null, 'Sesión de solo lectura.'));
-      roBody.appendChild(el('p', null, 'Puedes traducir y consultar, pero no se guardarán traducciones ni cambios.'));
+      roBody.appendChild(el('p', null, 'Puedes traducir y consultar, pero no se guardarán frases ni cambios.'));
       ro.appendChild(roBody);
       dom.dataAlert.appendChild(ro);
     }
@@ -2030,10 +2818,10 @@ kbd{display:inline-flex;align-items:center;justify-content:center;min-width:18px
       var capped = el('div', 'alert alert--warn');
       capped.appendChild(icon('alert'));
       var capBody = el('div', 'alert__body');
-      capBody.appendChild(el('h3', null, 'El archivo ha alcanzado 500 traducciones visibles.'));
-      capBody.appendChild(el('p', null, 'Se mantienen las 500 más recientes. Puedes eliminar algunas desde el historial para seguir guardando con espacio.'));
+      capBody.appendChild(el('h3', null, 'La biblioteca muestra hasta 500 frases.'));
+      capBody.appendChild(el('p', null, 'Se muestran las 500 más recientes. Las demás siguen guardadas en SecureDoc, pero no se cargan en esta vista. Puedes eliminar frases para hacer sitio.'));
       var capActions = el('div', 'alert__actions');
-      capActions.appendChild(actionBtn('Ver historial', 'btn btn--ghost btn--sm', function () { goTo('historial', true); }, 'arrow'));
+      capActions.appendChild(actionBtn('Ver biblioteca', 'btn btn--ghost btn--sm', function () { goTo('historial', true); }, 'arrow'));
       capActions.appendChild(actionBtn('Descartar', 'text-btn', function () {
         state.dismissedWarnings.capped = true;
         renderDataAlert();
@@ -2068,10 +2856,12 @@ kbd{display:inline-flex;align-items:center;justify-content:center;min-width:18px
   }
 
   function setSourceLang(code) {
-    if (state.busy || (state.current && state.current.saving) || !isLangCode(code)) return;
+    if (state.busy || (state.current && (state.current.saving || state.current.languageBackfill)) || !isLangCode(code)) return;
+    stopSpeech();
     state.sourceLang = code;
     updateLanguageChips();
     updateStale();
+    updateTranslateDisabled();
   }
 
   function onSourceInput() {
@@ -2095,15 +2885,20 @@ kbd{display:inline-flex;align-items:center;justify-content:center;min-width:18px
 
   function updateTranslateDisabled() {
     var saving = !!(state.current && state.current.saving);
-    var writing = saving || state.categoryWrite;
-    dom.translateBtn.disabled = state.busy || writing || dom.sourceText.value.trim().length < 2;
+    var backfilling = !!(state.current && state.current.languageBackfill);
+    var locked = saving || backfilling;
+    var writing = locked || state.categoryWrite;
+    var targetCount = targetLanguagesFor(state.sourceLang).length;
+    dom.translateBtn.disabled = state.busy || writing || targetCount < 1 || dom.sourceText.value.trim().length < 2;
     dom.translateBtn.classList.toggle('is-busy', state.busy);
-    dom.translateBtn.setAttribute('aria-busy', String(state.busy || saving));
-    txt(dom.translateBtnLabel, state.busy ? 'Traduciendo…' : saving ? 'Guardando…' : 'Traducir a 4 idiomas');
-    dom.sourceText.readOnly = state.busy || saving;
-    dom.langButtons.forEach(function (b) { b.disabled = state.busy || saving; });
+    dom.translateBtn.setAttribute('aria-busy', String(state.busy || locked));
+    txt(dom.translateBtnLabel, state.busy ? 'Traduciendo…' : saving ? 'Guardando…' : backfilling ? 'Completando idiomas…' : 'Traducir a ' + targetCount + (targetCount === 1 ? ' idioma' : ' idiomas'));
+    dom.sourceText.readOnly = state.busy || locked;
+    dom.langButtons.forEach(function (b) { b.disabled = state.busy || locked; });
     dom.categorySelect.disabled = state.busy || writing;
-    if (dom.clearText) dom.clearText.disabled = state.busy || saving;
+    if (dom.clearText) dom.clearText.disabled = state.busy || locked;
+    if (dom.configureLanguages) dom.configureLanguages.disabled = state.busy || locked;
+    refreshLanguageCount();
   }
 
   function updateComposerStatus() {
@@ -2112,11 +2907,14 @@ kbd{display:inline-flex;align-items:center;justify-content:center;min-width:18px
     if (state.busy) {
       text = 'Consultando ' + state.progress.done + '/' + state.progress.total;
       kind = 'is-working';
+    } else if (state.current && state.current.languageBackfill) {
+      text = 'Completando idiomas nuevos';
+      kind = 'is-working';
     } else if (state.current && state.current.saving) {
-      text = 'Guardando en el historial';
+      text = 'Guardando en tu biblioteca';
       kind = 'is-working';
     } else if (state.current && state.current.savedId) {
-      text = 'Guardada en el historial';
+      text = 'Guardada en tu biblioteca';
       kind = 'is-ok';
     } else if (state.current && state.current.saveError) {
       text = 'No se pudo guardar';
@@ -2247,7 +3045,9 @@ kbd{display:inline-flex;align-items:center;justify-content:center;min-width:18px
       if (cat) setVar(chip, '--cat', categoryColor(cat));
       chip.appendChild(el('span', 'dot'));
       chip.appendChild(el('span', null, str(t.terminoOriginal)));
-      chip.title = 'Equivalente en inglés: ' + (str(t.equivalenteIngles) || 'sin definir');
+      var eq = termEquivalences(t);
+      var demo = activeLanguages().filter(function (l) { return l.code !== t.idiomaBase && hasText(eq[l.code]); })[0];
+      chip.title = demo ? 'Equivalente en ' + demo.name + ': ' + eq[demo.code] : 'Término del glosario';
       chips.appendChild(chip);
     });
     if (matched.length > 4) chips.appendChild(el('span', 'gloss-chip gloss-chip--more', '+' + (matched.length - 4)));
@@ -2274,6 +3074,7 @@ kbd{display:inline-flex;align-items:center;justify-content:center;min-width:18px
 
   function clearComposer() {
     if (state.busy || (state.current && state.current.saving)) return;
+    stopSpeech();
     dom.sourceText.value = '';
     state.current = null;
     state.stale = false;
@@ -2293,9 +3094,8 @@ kbd{display:inline-flex;align-items:center;justify-content:center;min-width:18px
      Preparación del glosario y llamada al servicio
      ============================================================ */
   function prepareGlossaryForTarget(text, targetCode) {
-    var field = GLOSS_FIELDS[targetCode];
     var candidates = store.terminos.filter(function (t) {
-      return t && t.activo === true && hasText(t.terminoOriginal) && hasText(t[field]);
+      return t && t.activo === true && hasText(t.terminoOriginal) && hasText(getEquivalent(t, targetCode));
     });
     candidates.sort(function (a, b) { return str(b.terminoOriginal).length - str(a.terminoOriginal).length; });
     var masked = str(text);
@@ -2309,7 +3109,7 @@ kbd{display:inline-flex;align-items:center;justify-content:center;min-width:18px
         found = true;
         return (prefix || '') + token;
       });
-      if (found) map.push({ token: token, term: t, equivalent: str(t[field]).trim() });
+      if (found) map.push({ token: token, term: t, equivalent: getEquivalent(t, targetCode).trim() });
     });
     return { masked: masked, map: map };
   }
@@ -2412,13 +3212,16 @@ kbd{display:inline-flex;align-items:center;justify-content:center;min-width:18px
       }
       // Única salida de red de Traductor. El destino es fijo y auditado:
       // https://api.mymemory.translated.net/get. Solo se envían el texto
-      // (con los términos del glosario enmascarados) y el par de idiomas;
-      // nunca claves, cookies, identidad ni datos de SecureDoc.
+      // (con los términos del glosario enmascarados), el par de idiomas y,
+      // solo si configuras el uso identificado, el correo de contacto (de).
+      // Nunca se envían claves, cookies ni otros datos de SecureDoc.
       var url;
       try {
         url = new URL(MYMEMORY_URL);
         url.searchParams.set('q', q);
         url.searchParams.set('langpair', source + '|' + target);
+        var contact = normalizedContactEmail();
+        if (contact) url.searchParams.set('de', contact);
       } catch (buildErr) {
         var buildError = new Error('No se pudo construir la consulta a MyMemory.');
         buildError.code = 'network';
@@ -2601,10 +3404,16 @@ kbd{display:inline-flex;align-items:center;justify-content:center;min-width:18px
       dom.sourceText.focus();
       return;
     }
+    if (targetLanguagesFor(state.sourceLang).length < 1) {
+      toast('Necesitas al menos dos idiomas activos. Configura tus idiomas para traducir.', 'info');
+      openLanguageSettings();
+      return;
+    }
     runTranslation(text, state.sourceLang, state.categoryId);
   }
 
   function runTranslation(text, source, categoryId) {
+    stopSpeech();
     if (state.busy) return Promise.resolve();
     var src = isLangCode(source) ? source : 'es';
     state.busy = true;
@@ -2612,7 +3421,7 @@ kbd{display:inline-flex;align-items:center;justify-content:center;min-width:18px
     state.current = null;
     state.stale = false;
     state.retrying = '';
-    state.progress = { done: 0, total: 4 };
+    state.progress = { done: 0, total: targetLanguagesFor(src).length };
     clear(dom.translateAlert);
     updateTranslateDisabled();
     updateComposerStatus();
@@ -2620,7 +3429,7 @@ kbd{display:inline-flex;align-items:center;justify-content:center;min-width:18px
     renderTranslateArea();
     scrollToOutput(false);
     setService('working', 'Consultando la traducción automática.');
-    var targets = LANGUAGES.filter(function (l) { return l.code !== src; });
+    var targets = targetLanguagesFor(src);
     var results = {};
     var errors = {};
     var applied = {};
@@ -2708,7 +3517,7 @@ kbd{display:inline-flex;align-items:center;justify-content:center;min-width:18px
   function autoSaveCurrent() {
     var c = state.current;
     if (!c || c.manual || c.savedId || c.saving || state.readOnly) return Promise.resolve();
-    var targets = LANGUAGES.filter(function (l) { return l.code !== c.idiomaOrigen; });
+    var targets = targetLanguagesFor(c.idiomaOrigen);
     if (!targets.every(function (l) { return hasText(c.results[l.code]); })) return Promise.resolve();
     c.saving = true;
     c.saveError = null;
@@ -2730,43 +3539,38 @@ kbd{display:inline-flex;align-items:center;justify-content:center;min-width:18px
       updateComposerStatus();
       renderTranslateArea();
       renderAfter();
-      if (wasAtLimit) toast('El archivo conserva las 500 traducciones más recientes.', 'info');
+      if (wasAtLimit) toast('La biblioteca muestra hasta 500 frases; las más antiguas siguen guardadas.', 'info');
     }).catch(function (err) {
       c.saving = false;
       c.saveError = errorText(err);
       updateTranslateDisabled();
       updateComposerStatus();
       renderTranslateArea();
-      toast('No se pudo guardar en el historial: ' + errorText(err), 'error');
+      toast('No se pudo guardar en tu biblioteca: ' + errorText(err), 'error');
     });
   }
 
   function buildTranslationDoc(c) {
-    var doc = {
+    return {
       entidad: 'Traduccion',
       textoOriginal: c.textoOriginal,
       idiomaOrigen: c.idiomaOrigen,
+      traducciones: pruneTranslationMap(c.results, c.idiomaOrigen),
       favorito: !!c.favorite,
       fechaCreacion: nowIso(),
       categoriaId: c.categoriaId || ''
     };
-    LANGUAGES.forEach(function (l) {
-      doc[l.field] = l.code === c.idiomaOrigen ? c.textoOriginal : (c.results[l.code] || '');
-    });
-    return doc;
   }
 
   function buildTranslationPatch(c) {
-    var patch = {
+    var base = c.savedId ? findTranslationById(c.savedId) : null;
+    return {
       textoOriginal: c.textoOriginal,
       idiomaOrigen: c.idiomaOrigen,
+      traducciones: mergedTranslationMap(base, c.results, c.idiomaOrigen),
       favorito: !!c.favorite,
       categoriaId: c.categoriaId || ''
     };
-    LANGUAGES.forEach(function (l) {
-      patch[l.field] = l.code === c.idiomaOrigen ? c.textoOriginal : (c.results[l.code] || '');
-    });
-    return patch;
   }
 
   function nowIso() {
@@ -2781,6 +3585,7 @@ kbd{display:inline-flex;align-items:center;justify-content:center;min-width:18px
 
   function enterManual() {
     if (!state.current) return;
+    stopSpeech();
     if (state.current.saving) return;
     if (state.readOnly) { toast('La sesión está en modo solo lectura.', 'info'); return; }
     if (!state.current.manual) {
@@ -2796,6 +3601,7 @@ kbd{display:inline-flex;align-items:center;justify-content:center;min-width:18px
   function cancelManual() {
     var c = state.current;
     if (!c) return;
+    stopSpeech();
     if (c.backup) c.results = Object.assign({}, c.backup.results);
     c.manual = false;
     c.backup = null;
@@ -2811,7 +3617,7 @@ kbd{display:inline-flex;align-items:center;justify-content:center;min-width:18px
     var areas = Array.prototype.slice.call(dom.results.querySelectorAll('.result-edit'));
     var complete = areas.length > 0 && areas.every(function (a) { return a.value.trim().length > 0; });
     btn.disabled = state.readOnly || !complete;
-    btn.title = complete ? '' : 'Completa las cuatro traducciones para guardar.';
+    btn.title = complete ? '' : 'Completa las traducciones de tus idiomas activos para guardar.';
   }
 
   function saveManual() {
@@ -2820,7 +3626,7 @@ kbd{display:inline-flex;align-items:center;justify-content:center;min-width:18px
     if (state.readOnly) { toast('La sesión está en modo solo lectura.', 'info'); return Promise.resolve(); }
     if (c.saving) return Promise.resolve();
     var areas = Array.prototype.slice.call(dom.results.querySelectorAll('.result-edit'));
-    var targets = LANGUAGES.filter(function (l) { return l.code !== c.idiomaOrigen; });
+    var targets = targetLanguagesFor(c.idiomaOrigen);
     var missing = null;
     areas.forEach(function (a) {
       var code = a.dataset.lang;
@@ -2829,7 +3635,7 @@ kbd{display:inline-flex;align-items:center;justify-content:center;min-width:18px
     });
     if (targets.some(function (l) { return !hasText(c.results[l.code]); })) {
       if (missing) { try { missing.focus(); } catch (e) { /* noop */ } }
-      toast('Completa las cuatro traducciones antes de guardar.', 'info');
+      toast('Completa las traducciones de tus idiomas activos antes de guardar.', 'info');
       return Promise.resolve();
     }
     targets.forEach(function (l) { if (hasText(c.results[l.code])) delete c.errors[l.code]; });
@@ -2864,8 +3670,8 @@ kbd{display:inline-flex;align-items:center;justify-content:center;min-width:18px
       updateComposerStatus();
       renderTranslateArea();
       renderAfter();
-      toast(isUpdate ? 'Cambios guardados en el historial.' : 'Traducción guardada en el historial.', 'success');
-      if (wasAtLimit) toast('El archivo conserva las 500 traducciones más recientes.', 'info');
+      toast(isUpdate ? 'Cambios guardados en tu biblioteca.' : 'Frase guardada en tu biblioteca.', 'success');
+      if (wasAtLimit) toast('La biblioteca muestra hasta 500 frases; las más antiguas siguen guardadas.', 'info');
     }).catch(function (err) {
       c.saving = false;
       c.saveError = errorText(err);
@@ -2893,7 +3699,7 @@ kbd{display:inline-flex;align-items:center;justify-content:center;min-width:18px
       delete c.errors[code];
       state.retrying = '';
       setService('ok', 'Traducción completada.');
-      var targets = LANGUAGES.filter(function (l) { return l.code !== c.idiomaOrigen; });
+      var targets = targetLanguagesFor(c.idiomaOrigen);
       var all = targets.every(function (l) { return hasText(c.results[l.code]); });
       if (all) c.allSucceeded = true;
       updateComposerStatus();
@@ -2941,11 +3747,10 @@ kbd{display:inline-flex;align-items:center;justify-content:center;min-width:18px
     var c = state.current;
     if (!c) return;
     var parts = [];
-    LANGUAGES.forEach(function (l) {
-      if (l.code === c.idiomaOrigen) return;
+    targetLanguagesFor(c.idiomaOrigen).forEach(function (l) {
       if (hasText(c.results[l.code])) parts.push(l.short + ' · ' + l.name + '\n' + c.results[l.code]);
     });
-    copyText(parts.join('\n\n'), 'Traducciones copiadas.');
+    copyText(parts.join('\n\n'), 'Versiones copiadas.');
   }
 
   /* ============================================================
@@ -2964,7 +3769,7 @@ kbd{display:inline-flex;align-items:center;justify-content:center;min-width:18px
     var c = state.current;
     var failed = Object.keys(c.errors || {}).filter(function (k) { return !!c.errors[k]; });
     if (failed.length) {
-      var any = LANGUAGES.some(function (l) { return l.code !== c.idiomaOrigen && hasText(c.results[l.code]); });
+      var any = targetLanguagesFor(c.idiomaOrigen).some(function (l) { return hasText(c.results[l.code]); });
       var first = c.errors[failed[0]];
       var alert = el('div', 'alert alert--warn');
       alert.appendChild(icon('alert'));
@@ -2990,7 +3795,7 @@ kbd{display:inline-flex;align-items:center;justify-content:center;min-width:18px
       var saveAlert = el('div', 'alert alert--warn');
       saveAlert.appendChild(icon('alert'));
       var sbody = el('div', 'alert__body');
-      sbody.appendChild(el('h3', null, 'No se pudo guardar en el historial.'));
+      sbody.appendChild(el('h3', null, 'No se pudo guardar en tu biblioteca.'));
       sbody.appendChild(el('p', null, c.saveError + ' La traducción sigue visible y puedes reintentar el guardado.'));
       var sactions = el('div', 'alert__actions');
       sactions.appendChild(actionBtn('Reintentar guardado', 'btn btn--primary btn--sm', autoSaveCurrent, 'refresh'));
@@ -3016,7 +3821,7 @@ kbd{display:inline-flex;align-items:center;justify-content:center;min-width:18px
     }
     var c = state.current;
     if (!c) { root.hidden = true; return; }
-    var targetLangs = LANGUAGES.filter(function (l) { return l.code !== c.idiomaOrigen; });
+    var targetLangs = targetLanguagesFor(c.idiomaOrigen);
     if (!c.manual && !targetLangs.some(function (l) { return hasText(c.results[l.code]); })) {
       root.hidden = true;
       return;
@@ -3054,12 +3859,12 @@ kbd{display:inline-flex;align-items:center;justify-content:center;min-width:18px
       actions.appendChild(copyAll);
       if (!state.readOnly) {
         var editBtn = actionBtn('Editar', 'btn btn--ghost btn--sm', enterManual, 'pencil');
-        editBtn.disabled = c.saving;
+        editBtn.disabled = c.saving || c.languageBackfill;
         actions.appendChild(editBtn);
       }
     } else {
       actions.appendChild(actionBtn('Cancelar', 'btn btn--ghost btn--sm', cancelManual, 'x'));
-      var save = actionBtn(c.savedId ? 'Guardar cambios' : 'Guardar en el historial', 'btn btn--primary btn--sm', saveManual, 'check');
+      var save = actionBtn(c.savedId ? 'Guardar cambios' : 'Guardar en tu biblioteca', 'btn btn--primary btn--sm', saveManual, 'check');
       save.disabled = state.readOnly || c.saving;
       save.dataset.manualSave = '1';
       actions.appendChild(save);
@@ -3083,13 +3888,14 @@ kbd{display:inline-flex;align-items:center;justify-content:center;min-width:18px
 
   function saveStateInfo(c) {
     if (state.readOnly) return { text: 'Solo lectura', cls: 'is-muted' };
+    if (c.languageBackfill) return { text: 'Completando idiomas…', cls: 'is-working' };
     if (c.saving) return { text: 'Guardando…', cls: 'is-working' };
-    if (c.savedId) return { text: 'Guardada en el historial', cls: 'is-ok' };
+    if (c.savedId) return { text: 'Guardada en tu biblioteca', cls: 'is-ok' };
     if (c.saveError) return { text: 'No guardada', cls: 'is-error' };
-    var complete = LANGUAGES.every(function (l) {
-      return l.code === c.idiomaOrigen || hasText(c.results[l.code]);
+    var complete = targetLanguagesFor(c.idiomaOrigen).every(function (l) {
+      return hasText(c.results[l.code]);
     });
-    if (!complete) return { text: 'Traducción incompleta', cls: 'is-warn' };
+    if (!complete) return { text: 'Faltan idiomas', cls: 'is-warn' };
     return { text: 'Sin guardar', cls: 'is-warn' };
   }
 
@@ -3104,13 +3910,13 @@ kbd{display:inline-flex;align-items:center;justify-content:center;min-width:18px
     var meta = el('div', 'results__meta');
     var progress = el('span', 'save-state is-working');
     progress.id = 'translate-progress';
-    progress.textContent = 'Consultando 0 de 4 idiomas';
+    progress.textContent = 'Consultando 0 de ' + targetLanguagesFor(state.sourceLang).length + ' idiomas';
     meta.appendChild(progress);
     left.appendChild(meta);
     head.appendChild(left);
     wrap.appendChild(head);
     var grid = el('div', 'results-grid');
-    LANGUAGES.filter(function (l) { return l.code !== state.sourceLang; }).forEach(function (lang) {
+    targetLanguagesFor(state.sourceLang).forEach(function (lang) {
       var card = el('div', 'result-card result-card--skeleton');
       setVar(card, '--lang', lang.color);
       var ch = el('div', 'result-card__head');
@@ -3150,7 +3956,8 @@ kbd{display:inline-flex;align-items:center;justify-content:center;min-width:18px
     var value = hasText(c.results[lang.code]) ? c.results[lang.code] : '';
     var err = c.errors[lang.code];
     if (!c.manual && value) {
-      tools.appendChild(iconBtn('copy', 'Copiar traducción en ' + lang.name, function () { copyText(value, 'Traducción en ' + lang.name + ' copiada.'); }));
+      tools.appendChild(buildAudioButton(value, lang.code, lang.name));
+      tools.appendChild(iconBtn('copy', 'Copiar traducción en ' + lang.name, function () { copyText(value, 'Versión en ' + lang.name + ' copiada.'); }));
     }
     if (!c.manual && err && !value) {
       if (state.retrying === lang.code) {
@@ -3171,6 +3978,7 @@ kbd{display:inline-flex;align-items:center;justify-content:center;min-width:18px
       area.readOnly = !!c.saving;
       area.addEventListener('input', refreshManualSaveState);
       card.appendChild(area);
+      tools.appendChild(buildAudioButton(function () { return area.value; }, lang.code, lang.name));
     } else if (value) {
       card.appendChild(el('p', 'result-text', value));
     } else {
@@ -3246,11 +4054,18 @@ kbd{display:inline-flex;align-items:center;justify-content:center;min-width:18px
     if (has) renderRecent();
   }
 
+  function libraryPicks() {
+    return store.traducciones.slice().sort(function (a, b) {
+      if (!!b.favorito !== !!a.favorito) return b.favorito ? 1 : -1;
+      return str(a.textoOriginal).localeCompare(str(b.textoOriginal), 'es', { sensitivity: 'base' });
+    }).slice(0, 3);
+  }
+
   function renderRecent() {
     if (!dom.recentList) return;
     clear(dom.recentList);
     if (!store.loaded.traducciones || !store.traducciones.length) return;
-    translationsSorted().slice(0, 3).forEach(function (t, i) {
+    libraryPicks().forEach(function (t, i) {
       dom.recentList.appendChild(buildRecentRow(t, i));
     });
   }
@@ -3258,7 +4073,7 @@ kbd{display:inline-flex;align-items:center;justify-content:center;min-width:18px
   function buildRecentRow(t, index) {
     var row = el('article', 'recent-row');
     row.style.animationDelay = (index * 45) + 'ms';
-    row.appendChild(el('span', 'recent-row__date', fmtRelative(t.fechaCreacion)));
+    row.appendChild(el('span', 'recent-row__date', String(index + 1).padStart(2, '0')));
     var main = el('div', 'recent-row__main');
     main.appendChild(el('p', 'recent-row__text', truncate(t.textoOriginal, 130)));
     var meta = el('div', 'recent-row__meta');
@@ -3268,11 +4083,11 @@ kbd{display:inline-flex;align-items:center;justify-content:center;min-width:18px
     main.appendChild(meta);
     row.appendChild(main);
     var acts = el('div', 'recent-row__actions');
-    acts.appendChild(iconBtn('refresh', 'Reutilizar esta traducción', function (e) {
+    acts.appendChild(iconBtn('refresh', 'Reutilizar esta frase', function (e) {
       if (e) e.stopPropagation();
       reuseTranslation(t);
     }));
-    acts.appendChild(iconBtn('chevron-right', 'Abrir detalle de la traducción', function (e) {
+    acts.appendChild(iconBtn('chevron-right', 'Abrir detalle de la frase', function (e) {
       if (e) e.stopPropagation();
       openTranslationDetail(t.id);
     }));
@@ -3285,7 +4100,7 @@ kbd{display:inline-flex;align-items:center;justify-content:center;min-width:18px
   }
 
   /* ============================================================
-     Historial
+     Biblioteca
      ============================================================ */
   function populateHistoryCategoryFilter() {
     var currentValue = state.filters.history.cat;
@@ -3323,7 +4138,8 @@ kbd{display:inline-flex;align-items:center;justify-content:center;min-width:18px
       else if (f.cat && t.categoriaId !== f.cat) return false;
       if (q) {
         var haystack = str(t.textoOriginal);
-        LANGUAGES.forEach(function (l) { haystack += ' ' + str(t[l.field]); });
+        var tmap = recordTranslations(t);
+        Object.keys(tmap).forEach(function (code) { haystack += ' ' + tmap[code]; });
         var cat = categoryById(t.categoriaId);
         if (cat) haystack += ' ' + str(cat.nombre);
         if (norm(haystack).indexOf(q) < 0) return false;
@@ -3361,10 +4177,10 @@ kbd{display:inline-flex;align-items:center;justify-content:center;min-width:18px
       return;
     }
     var rows = filteredTranslations();
-    txt(dom.histCount, rows.length + (rows.length === 1 ? ' resultado' : ' resultados'));
+    txt(dom.histCount, rows.length + (rows.length === 1 ? ' frase' : ' frases'));
     if (dom.histHint) {
       dom.histHint.hidden = rows.length === 0;
-      dom.histHint.textContent = isCoarsePointer() ? 'Toca una fila para verla' : 'Abre una fila para verla';
+      dom.histHint.textContent = isCoarsePointer() ? 'Toca una frase para consultarla' : 'Abre una frase para consultarla';
     }
     if (!rows.length) {
       dom.historyList.appendChild(buildHistoryEmpty());
@@ -3374,7 +4190,7 @@ kbd{display:inline-flex;align-items:center;justify-content:center;min-width:18px
     visible.forEach(function (t, i) { dom.historyList.appendChild(buildHistoryRow(t, i)); });
     if (rows.length > visible.length) {
       var more = el('div', 'load-more');
-      more.appendChild(actionBtn('Mostrar ' + Math.min(20, rows.length - visible.length) + ' más · ' + (rows.length - visible.length) + ' restantes', 'btn btn--ghost btn--sm', function () {
+      more.appendChild(actionBtn('Mostrar ' + Math.min(20, rows.length - visible.length) + ' frases más · ' + (rows.length - visible.length) + ' restantes', 'btn btn--ghost btn--sm', function () {
         state.historyLimit += 20;
         renderHistoryList();
       }, 'chevron-down'));
@@ -3384,7 +4200,6 @@ kbd{display:inline-flex;align-items:center;justify-content:center;min-width:18px
 
   function buildHistorySkeleton() {
     var row = el('div', 'skeleton-row');
-    row.appendChild(el('div', 'skeleton skeleton--date'));
     var main = el('div', 'skeleton-row__main');
     main.appendChild(el('div', 'skeleton skeleton--title'));
     main.appendChild(el('div', 'skeleton skeleton--sub'));
@@ -3398,11 +4213,11 @@ kbd{display:inline-flex;align-items:center;justify-content:center;min-width:18px
     iconWrap.appendChild(icon(store.traducciones.length ? 'search' : 'inbox'));
     wrap.appendChild(iconWrap);
     if (!store.traducciones.length) {
-      wrap.appendChild(el('h3', null, 'El archivo está en blanco.'));
-      wrap.appendChild(el('p', null, 'Aún no hay traducciones guardadas. La primera frase que traduzcas aparecerá aquí, con sus cuatro versiones.'));
+      wrap.appendChild(el('h3', null, 'Tu biblioteca está vacía.'));
+      wrap.appendChild(el('p', null, 'Traduce una frase y se quedará aquí, con sus versiones en tus idiomas activos, lista para volver a usarla.'));
       wrap.appendChild(actionBtn('Empezar a traducir', 'btn btn--primary btn--sm', function () { goTo('traducir', true); }, 'arrow'));
     } else {
-      wrap.appendChild(el('h3', null, 'Nada coincide con estos filtros.'));
+      wrap.appendChild(el('h3', null, 'Ninguna frase coincide.'));
       wrap.appendChild(el('p', null, 'Prueba con otras palabras, otro idioma o quita el filtro de favoritos.'));
       wrap.appendChild(actionBtn('Limpiar filtros', 'btn btn--ghost btn--sm', clearHistoryFilters, 'refresh'));
     }
@@ -3413,12 +4228,6 @@ kbd{display:inline-flex;align-items:center;justify-content:center;min-width:18px
     var row = el('article', 'hist-row');
     row.dataset.id = t.id;
     row.style.animationDelay = (index * 28) + 'ms';
-    var dm = dayMonth(t.fechaCreacion);
-    var date = el('div', 'hist-row__date');
-    date.appendChild(el('strong', null, dm.day));
-    date.appendChild(el('span', null, dm.month));
-    date.title = fmtDate(t.fechaCreacion);
-    row.appendChild(date);
     var main = el('div', 'hist-row__main');
     var meta = el('div', 'hist-row__meta');
     meta.appendChild(langTag(t.idiomaOrigen, 'desde'));
@@ -3426,8 +4235,11 @@ kbd{display:inline-flex;align-items:center;justify-content:center;min-width:18px
     main.appendChild(meta);
     main.appendChild(el('p', 'hist-row__text', truncate(t.textoOriginal, 190)));
     var firstTarget = null;
-    LANGUAGES.forEach(function (l) {
-      if (!firstTarget && l.code !== t.idiomaOrigen && hasText(t[l.field])) firstTarget = { lang: l, value: t[l.field] };
+    targetLanguagesFor(t.idiomaOrigen).forEach(function (l) {
+      if (!firstTarget) {
+        var previewValue = translationText(t, l.code);
+        if (hasText(previewValue)) firstTarget = { lang: l, value: previewValue };
+      }
     });
     if (firstTarget) {
       var preview = el('div', 'hist-row__preview');
@@ -3437,18 +4249,18 @@ kbd{display:inline-flex;align-items:center;justify-content:center;min-width:18px
     }
     row.appendChild(main);
     var actions = el('div', 'hist-row__actions');
-    var favBtn = iconBtn(t.favorito ? 'star-fill' : 'star', t.favorito ? 'Quitar de favoritos' : 'Marcar como favorita', function (e) {
+    var favBtn = iconBtn(t.favorito ? 'star-fill' : 'star', t.favorito ? 'Quitar frase de favoritos' : 'Marcar frase como favorita', function (e) {
       if (e) e.stopPropagation();
       toggleFavoriteRecord(t);
     });
     if (t.favorito) favBtn.classList.add('is-on');
     if (state.readOnly || state.favoriteWrites[t.id]) favBtn.disabled = true;
     actions.appendChild(favBtn);
-    actions.appendChild(iconBtn('refresh', 'Reutilizar traducción', function (e) {
+    actions.appendChild(iconBtn('refresh', 'Reutilizar frase', function (e) {
       if (e) e.stopPropagation();
       reuseTranslation(t);
     }));
-    actions.appendChild(iconBtn('chevron-right', 'Abrir detalle de la traducción', function (e) {
+    actions.appendChild(iconBtn('chevron-right', 'Abrir detalle de la frase', function (e) {
       if (e) e.stopPropagation();
       openTranslationDetail(t.id);
     }));
@@ -3486,12 +4298,12 @@ kbd{display:inline-flex;align-items:center;justify-content:center;min-width:18px
   }
 
   function clearHistoryFilters() {
-    state.filters.history = { q: '', lang: '', cat: '', fav: false, sort: 'recent' };
+    state.filters.history = { q: '', lang: '', cat: '', fav: false, sort: 'az' };
     state.historyLimit = 20;
     dom.histSearch.value = '';
     dom.histLang.value = '';
     dom.histCategory.value = '';
-    dom.histSort.value = 'recent';
+    dom.histSort.value = 'az';
     renderHistoryList();
   }
 
@@ -3534,7 +4346,8 @@ kbd{display:inline-flex;align-items:center;justify-content:center;min-width:18px
       else if (f.cat && t.categoriaId !== f.cat) return false;
       if (q) {
         var hay = str(t.terminoOriginal);
-        LANGUAGES.forEach(function (l) { hay += ' ' + str(t[l.gloss]); });
+        var eq = termEquivalences(t);
+        Object.keys(eq).forEach(function (code) { hay += ' ' + eq[code]; });
         if (norm(hay).indexOf(q) < 0) return false;
       }
       return true;
@@ -3637,12 +4450,15 @@ kbd{display:inline-flex;align-items:center;justify-content:center;min-width:18px
     termMeta.appendChild(langTag(t.idiomaBase, 'base'));
     card.appendChild(termMeta);
     var eq = el('dl', 'term-eq');
-    LANGUAGES.forEach(function (l) {
+    var shownLangs = activeLanguages();
+    if (t.idiomaBase && !isActiveLanguage(t.idiomaBase) && LANG_BY[t.idiomaBase]) shownLangs = shownLangs.concat([LANG_BY[t.idiomaBase]]);
+    var equivalents = termEquivalences(t);
+    shownLangs.forEach(function (l) {
       var row = el('div', 'term-eq__row' + (l.code === t.idiomaBase ? ' is-base' : ''));
       var dt = el('dt');
       dt.appendChild(el('b', null, l.short));
       row.appendChild(dt);
-      var value = str(t[l.gloss]);
+      var value = str(equivalents[l.code]);
       row.appendChild(el('dd', value ? null : 'is-empty', value || '—'));
       eq.appendChild(row);
     });
@@ -3728,7 +4544,7 @@ kbd{display:inline-flex;align-items:center;justify-content:center;min-width:18px
       iconWrap.appendChild(icon('tag'));
       wrap.appendChild(iconWrap);
       wrap.appendChild(el('h3', null, 'Sin categorías todavía.'));
-      wrap.appendChild(el('p', null, 'Crea una etiqueta para agrupar tus traducciones y términos. Las categorías en uso no se eliminan: se desactivan.'));
+      wrap.appendChild(el('p', null, 'Crea una etiqueta para agrupar tus frases y términos. Las categorías en uso no se eliminan: se desactivan.'));
       if (!state.readOnly) wrap.appendChild(actionBtn('Crear la primera categoría', 'btn btn--primary btn--sm', function () { openCategoryForm(null); }, 'plus'));
       dom.categoryList.appendChild(wrap);
       return;
@@ -3763,7 +4579,7 @@ kbd{display:inline-flex;align-items:center;justify-content:center;min-width:18px
     var foot = el('div', 'cat-card__foot');
     var usageEl = el('div', 'cat-card__usage');
     usageEl.appendChild(document.createTextNode(''));
-    var t1 = el('span'); add(t1, el('b', null, usage.translations), usage.translations === 1 ? ' traducción' : ' traducciones'); usageEl.appendChild(t1);
+    var t1 = el('span'); add(t1, el('b', null, usage.translations), usage.translations === 1 ? ' frase' : ' frases'); usageEl.appendChild(t1);
     var t2 = el('span'); add(t2, el('b', null, usage.terms), usage.terms === 1 ? ' término' : ' términos'); usageEl.appendChild(t2);
     foot.appendChild(usageEl);
     var actions = el('div', 'cat-card__actions');
@@ -3804,7 +4620,7 @@ kbd{display:inline-flex;align-items:center;justify-content:center;min-width:18px
     if (inUse) {
       askConfirm({
         title: 'No se puede eliminar',
-        message: '«' + str(cat.nombre) + '» está en uso por ' + usage.translations + ' traducciones y ' + usage.terms + ' términos. Para no dejar referencias huérfanas, se desactiva en lugar de borrarse.',
+        message: '«' + str(cat.nombre) + '» está en uso por ' + usage.translations + ' frases y ' + usage.terms + ' términos. Para no dejar referencias huérfanas, se desactiva en lugar de borrarse.',
         confirmLabel: cat.activa === false ? 'Entendido' : 'Desactivar categoría',
         danger: false
       }).then(function (ok) {
@@ -3824,7 +4640,7 @@ kbd{display:inline-flex;align-items:center;justify-content:center;min-width:18px
     }
     askConfirm({
       title: 'Eliminar categoría',
-      message: '«' + str(cat.nombre) + '» no tiene traducciones ni términos asociados. Puedes eliminarla definitivamente.',
+      message: '«' + str(cat.nombre) + '» no tiene frases ni términos asociados. Puedes eliminarla definitivamente.',
       confirmLabel: 'Eliminar categoría',
       danger: true
     }).then(function (ok) {
@@ -3848,7 +4664,9 @@ kbd{display:inline-flex;align-items:center;justify-content:center;min-width:18px
     if (state.readOnly) { toast('La sesión está en modo solo lectura.', 'info'); return; }
     var editing = !!term;
     var data = term || {};
-    var baseLang = isLangCode(data.idiomaBase) ? data.idiomaBase : 'es';
+    var baseLang = isLangCode(data.idiomaBase) ? data.idiomaBase : (state.languages[0] || 'es');
+    var formLangs = activeLanguages();
+    if (baseLang && !isActiveLanguage(baseLang) && LANG_BY[baseLang]) formLangs = formLangs.concat([LANG_BY[baseLang]]);
     var body = el('div');
     var form = el('form');
     form.id = uniqueId('term-form');
@@ -3879,7 +4697,7 @@ kbd{display:inline-flex;align-items:center;justify-content:center;min-width:18px
     baseSwitch.setAttribute('role', 'group');
     baseSwitch.setAttribute('aria-label', 'Idioma base del término');
     var baseButtons = [];
-    LANGUAGES.forEach(function (l) {
+    formLangs.forEach(function (l) {
       var b = el('button', 'lang-chip');
       b.type = 'button';
       b.setAttribute('aria-pressed', String(baseLang === l.code));
@@ -3903,7 +4721,8 @@ kbd{display:inline-flex;align-items:center;justify-content:center;min-width:18px
     var eqGrid = el('div', 'eq-form-grid');
     var inputs = {};
     var wrappers = {};
-    LANGUAGES.forEach(function (l) {
+    var initialEquivalents = termEquivalences(data);
+    formLangs.forEach(function (l) {
       var wrap = el('div', 'eq-field');
       var label = el('label');
       label.htmlFor = uniqueId('eq');
@@ -3913,7 +4732,7 @@ kbd{display:inline-flex;align-items:center;justify-content:center;min-width:18px
       input.type = 'text';
       input.id = label.htmlFor;
       input.maxLength = 150;
-      input.value = str(data[l.gloss]);
+      input.value = str(initialEquivalents[l.code]);
       input.placeholder = 'Equivalente en ' + l.name;
       input.autocomplete = 'off';
       wrap.appendChild(label);
@@ -3923,7 +4742,7 @@ kbd{display:inline-flex;align-items:center;justify-content:center;min-width:18px
       eqGrid.appendChild(wrap);
     });
     function refreshBaseStyles() {
-      LANGUAGES.forEach(function (l) { wrappers[l.code].classList.toggle('eq-field--base', l.code === baseLang); });
+      formLangs.forEach(function (l) { wrappers[l.code].classList.toggle('eq-field--base', l.code === baseLang); });
     }
     refreshBaseStyles();
     eqField.appendChild(eqGrid);
@@ -3984,19 +4803,26 @@ kbd{display:inline-flex;align-items:center;justify-content:center;min-width:18px
         return x.id !== data.id && norm(x.terminoOriginal) === norm(name) && str(x.idiomaBase) === baseLang;
       });
       if (dup) { showError('Ya existe un término con ese nombre y ese idioma base.'); nameInput.focus(); return; }
-      var values = {};
-      LANGUAGES.forEach(function (l) { values[l.gloss] = inputs[l.code].value.trim(); });
-      if (!values[GLOSS_FIELDS[baseLang]]) values[GLOSS_FIELDS[baseLang]] = name;
-      var hasTarget = LANGUAGES.some(function (l) { return l.code !== baseLang && hasText(values[l.gloss]); });
-      if (!hasTarget) { showError('Añade al menos una equivalencia en otro idioma para que el término pueda aplicarse.'); return; }
+      var equivalencias = Object.assign({}, termEquivalences(data));
+      formLangs.forEach(function (l) {
+        var value = inputs[l.code].value.trim();
+        if (value) equivalencias[l.code] = value;
+        else delete equivalencias[l.code];
+      });
+      if (!equivalencias[baseLang]) equivalencias[baseLang] = name;
+      var hasTarget = activeLanguages().some(function (l) { return l.code !== baseLang && hasText(equivalencias[l.code]); });
+      if (!hasTarget) { showError('Añade al menos una equivalencia en otro idioma activo para que el término pueda aplicarse.'); return; }
       var doc = {
         entidad: 'TerminoGlosario',
         terminoOriginal: name,
         idiomaBase: baseLang,
+        equivalencias: equivalencias,
         activo: checkbox.checked,
         categoriaId: catSelect.value || ''
       };
-      LANGUAGES.forEach(function (l) { doc[l.gloss] = values[l.gloss]; });
+      Object.keys(LEGACY_GLOSS_FIELDS).forEach(function (code) {
+        doc[LEGACY_GLOSS_FIELDS[code]] = equivalencias[code] || '';
+      });
       submitting = true;
       submitBtn.disabled = true;
       txt(submitBtn, 'Guardando…');
@@ -4106,7 +4932,7 @@ kbd{display:inline-flex;align-items:center;justify-content:center;min-width:18px
       if (usage.translations || usage.terms) {
         var note = el('div', 'note-box');
         note.appendChild(icon('info'));
-        note.appendChild(el('span', null, 'Esta categoría está asociada a ' + usage.translations + ' traducciones y ' + usage.terms + ' términos. No se puede eliminar: si la desactivas, los registros existentes conservan la referencia.'));
+        note.appendChild(el('span', null, 'Esta categoría está asociada a ' + usage.translations + ' frases y ' + usage.terms + ' términos. No se puede eliminar: si la desactivas, los registros existentes conservan la referencia.'));
         form.appendChild(note);
       }
     }
@@ -4179,77 +5005,189 @@ kbd{display:inline-flex;align-items:center;justify-content:center;min-width:18px
   }
 
   /* ============================================================
-     Detalle de traducción
+     Detalle de una frase de la biblioteca
      ============================================================ */
-  function openTranslationDetail(id) {
-    var t = null;
+  function findTranslationById(id) {
     for (var i = 0; i < store.traducciones.length; i++) {
-      if (store.traducciones[i].id === id) { t = store.traducciones[i]; break; }
+      if (store.traducciones[i].id === id) return store.traducciones[i];
     }
-    if (!t) { toast('No encontramos esa traducción en el archivo.', 'error'); return; }
-    var targetLangs = LANGUAGES.filter(function (l) { return l.code !== t.idiomaOrigen; });
+    return null;
+  }
+
+  function missingTargetsForRecord(t) {
+    var map = recordTranslations(t);
+    return targetLanguagesFor(t.idiomaOrigen).filter(function (l) { return !hasText(map[l.code]); });
+  }
+
+  function openTranslationDetail(id) {
+    var t = findTranslationById(id);
+    if (!t) { toast('No encontramos esa frase en tu biblioteca.', 'error'); return; }
+    var backfill = { running: false, errors: {}, added: 0, saved: true };
     var body = el('div');
-    var meta = el('div', 'detail-meta');
-    meta.appendChild(el('span', null, fmtDate(t.fechaCreacion)));
-    meta.appendChild(langTag(t.idiomaOrigen, 'desde'));
-    if (t.categoriaId) meta.appendChild(categoryChip(t.categoriaId));
-    var favBtn = actionBtn(t.favorito ? 'En favoritos' : 'Favorito', 'pill-btn detail-fav' + (t.favorito ? ' is-on' : ''), function () {
-      if (state.readOnly) { toast('La sesión está en modo solo lectura.', 'info'); return; }
-      if (state.favoriteWrites[t.id]) return;
-      var prev = !!t.favorito;
-      state.favoriteWrites[t.id] = true;
-      t.favorito = !prev;
-      if (state.current && state.current.savedId === t.id) {
-        state.current.favorite = t.favorito;
-        if (state.screen === 'traducir') renderTranslateArea();
+
+    function renderBody() {
+      clear(body);
+      var map = recordTranslations(t);
+      var missing = missingTargetsForRecord(t);
+
+      if (backfill.running) {
+        var loading = el('div', 'alert alert--info');
+        loading.appendChild(icon('refresh'));
+        var lbody = el('div', 'alert__body');
+        lbody.appendChild(el('h3', null, 'Completando los idiomas nuevos.'));
+        lbody.appendChild(el('p', null, 'Traduciendo al ' + missing.map(function (l) { return l.name; }).join(', ') + ' para dejar la frase completa.'));
+        loading.appendChild(lbody);
+        body.appendChild(loading);
+      } else if (Object.keys(backfill.errors).length) {
+        var errorAlert = el('div', 'alert alert--warn');
+        errorAlert.appendChild(icon('alert'));
+        var ebody = el('div', 'alert__body');
+        ebody.appendChild(el('h3', null, 'Faltan idiomas por completar.'));
+        ebody.appendChild(el('p', null, 'No se pudo traducir a ' + Object.keys(backfill.errors).map(langName).join(', ') + '. Los demás idiomas están disponibles.'));
+        var eactions = el('div', 'alert__actions');
+        eactions.appendChild(actionBtn('Reintentar idiomas', 'btn btn--ghost btn--sm', startBackfill, 'refresh'));
+        ebody.appendChild(eactions);
+        errorAlert.appendChild(ebody);
+        body.appendChild(errorAlert);
+      } else if (!backfill.saved) {
+        var roAlert = el('div', 'alert alert--warn');
+        roAlert.appendChild(icon('info'));
+        var rob = el('div', 'alert__body');
+        rob.appendChild(el('h3', null, backfill.saveError ? 'Idiomas completados sin guardar.' : 'Idiomas completados solo para esta vista.'));
+        rob.appendChild(el('p', null, backfill.saveError
+          ? 'No se pudieron guardar las versiones nuevas en la frase: ' + truncate(backfill.saveError, 160) + '. Puedes copiarlas o reintentar abriendo la frase de nuevo.'
+          : 'La sesión está en solo lectura: las versiones nuevas no se guardaron en la biblioteca.'));
+        roAlert.appendChild(rob);
+        body.appendChild(roAlert);
+      } else if (backfill.added > 0) {
+        var addedAlert = el('div', 'alert alert--info');
+        addedAlert.appendChild(icon('check'));
+        var ab = el('div', 'alert__body');
+        ab.appendChild(el('h3', null, 'Frase completada.'));
+        ab.appendChild(el('p', null, (backfill.added === 1 ? 'Se añadió 1 idioma' : 'Se añadieron ' + backfill.added + ' idiomas') + ' a esta frase de la biblioteca.'));
+        addedAlert.appendChild(ab);
+        body.appendChild(addedAlert);
       }
-      setFavButton(favBtn, t.favorito);
-      favBtn.disabled = true;
-      scheduleStoreChange();
-      bridge.data.update(t.id, { favorito: t.favorito }).then(function () {
-        toast(t.favorito ? 'Añadida a favoritos.' : 'Quitada de favoritos.', 'success');
-      }).catch(function (err) {
-        t.favorito = prev;
+
+      var meta = el('div', 'detail-meta');
+      meta.appendChild(el('span', null, 'Guardada el ' + fmtDate(t.fechaCreacion)));
+      meta.appendChild(langTag(t.idiomaOrigen, 'desde'));
+      if (t.categoriaId) meta.appendChild(categoryChip(t.categoriaId));
+      var favBtn = actionBtn(t.favorito ? 'En favoritos' : 'Favorito', 'pill-btn detail-fav' + (t.favorito ? ' is-on' : ''), function () {
+        if (state.readOnly) { toast('La sesión está en modo solo lectura.', 'info'); return; }
+        if (state.favoriteWrites[t.id]) return;
+        var prev = !!t.favorito;
+        state.favoriteWrites[t.id] = true;
+        t.favorito = !prev;
         if (state.current && state.current.savedId === t.id) {
-          state.current.favorite = prev;
+          state.current.favorite = t.favorito;
           if (state.screen === 'traducir') renderTranslateArea();
         }
-        setFavButton(favBtn, prev);
+        setFavButton(favBtn, t.favorito);
+        favBtn.disabled = true;
         scheduleStoreChange();
-        toast('No se pudo actualizar el favorito: ' + errorText(err), 'error');
-      }).then(function () {
-        delete state.favoriteWrites[t.id];
-        favBtn.disabled = state.readOnly;
-        scheduleStoreChange();
-      });
-    }, t.favorito ? 'star-fill' : 'star');
-    favBtn.setAttribute('aria-pressed', String(!!t.favorito));
-    favBtn.disabled = state.readOnly || !!state.favoriteWrites[t.id];
-    meta.appendChild(favBtn);
-    body.appendChild(meta);
+        bridge.data.update(t.id, { favorito: t.favorito }).then(function () {
+          toast(t.favorito ? 'Añadida a favoritos.' : 'Quitada de favoritos.', 'success');
+        }).catch(function (err) {
+          t.favorito = prev;
+          if (state.current && state.current.savedId === t.id) {
+            state.current.favorite = prev;
+            if (state.screen === 'traducir') renderTranslateArea();
+          }
+          setFavButton(favBtn, prev);
+          scheduleStoreChange();
+          toast('No se pudo actualizar el favorito: ' + errorText(err), 'error');
+        }).then(function () {
+          delete state.favoriteWrites[t.id];
+          favBtn.disabled = state.readOnly;
+          scheduleStoreChange();
+        });
+      }, t.favorito ? 'star-fill' : 'star');
+      favBtn.setAttribute('aria-pressed', String(!!t.favorito));
+      favBtn.disabled = state.readOnly || !!state.favoriteWrites[t.id];
+      meta.appendChild(favBtn);
+      body.appendChild(meta);
 
-    var original = el('div', 'detail-original');
-    original.appendChild(el('span', 'micro-label', 'Original · ' + langName(t.idiomaOrigen)));
-    original.appendChild(el('p', null, str(t.textoOriginal) || 'Sin texto'));
-    body.appendChild(original);
-
-    var list = el('div', 'detail-list');
-    targetLangs.forEach(function (l) {
-      var value = str(t[l.field]);
-      var card = el('div', 'detail-lang');
-      setVar(card, '--lang', l.color);
-      var head = el('div', 'detail-lang__head');
-      var badge = el('span', 'lang-badge', l.short);
-      head.appendChild(badge);
-      head.appendChild(el('strong', null, l.name));
-      if (value) {
-        head.appendChild(iconBtn('copy', 'Copiar traducción en ' + l.name, function () { copyText(value, 'Traducción en ' + l.name + ' copiada.'); }));
+      var original = el('div', 'detail-original');
+      var originalHead = el('div', 'detail-original__head');
+      originalHead.appendChild(el('span', 'micro-label', 'Original · ' + langName(t.idiomaOrigen)));
+      if (hasText(t.textoOriginal)) {
+        originalHead.appendChild(buildAudioButton(t.textoOriginal, t.idiomaOrigen, langName(t.idiomaOrigen)));
       }
-      card.appendChild(head);
-      card.appendChild(el('p', 'detail-lang__text' + (value ? '' : ' is-empty'), value || 'Sin traducción guardada'));
-      list.appendChild(card);
-    });
-    body.appendChild(list);
+      original.appendChild(originalHead);
+      original.appendChild(el('p', null, str(t.textoOriginal) || 'Sin texto'));
+      body.appendChild(original);
+
+      var targets = targetLanguagesFor(t.idiomaOrigen);
+      var list = el('div', 'detail-list');
+      targets.forEach(function (l) {
+        var value = translationText(t, l.code);
+        var card = el('div', 'detail-lang');
+        setVar(card, '--lang', l.color);
+        var head = el('div', 'detail-lang__head');
+        head.appendChild(el('span', 'lang-badge', l.short));
+        head.appendChild(el('strong', null, l.name));
+        if (value) {
+          var actions = el('div', 'detail-lang__actions');
+          actions.appendChild(buildAudioButton(value, l.code, l.name));
+          actions.appendChild(iconBtn('copy', 'Copiar traducción en ' + l.name, function () { copyText(value, 'Versión en ' + l.name + ' copiada.'); }));
+          head.appendChild(actions);
+        }
+        card.appendChild(head);
+        card.appendChild(el('p', 'detail-lang__text' + (value ? '' : ' is-empty'), value || 'Sin versión guardada'));
+        list.appendChild(card);
+      });
+      body.appendChild(list);
+    }
+
+    function startBackfill() {
+      if (backfill.running) return;
+      var missing = missingTargetsForRecord(t);
+      if (!missing.length) { renderBody(); return; }
+      backfill.running = true;
+      backfill.errors = {};
+      backfill.added = 0;
+      backfill.saved = true;
+      renderBody();
+      var map = recordTranslations(t);
+      Promise.all(missing.map(function (lang) {
+        var prep = prepareGlossaryForTarget(t.textoOriginal, lang.code);
+        return requestTranslation(prep.masked, t.idiomaOrigen, lang.code).then(function (raw) {
+          var applied = applyGlossaryToTranslation(raw, prep);
+          map[lang.code] = applied.text;
+          backfill.added += 1;
+        }).catch(function (err) {
+          backfill.errors[lang.code] = friendlyTranslateError(err);
+        });
+      })).then(function () {
+        backfill.running = false;
+        t.traducciones = pruneTranslationMap(map, t.idiomaOrigen);
+        var local = findTranslationById(t.id);
+        if (local) local.traducciones = t.traducciones;
+        if (backfill.added > 0 && !state.readOnly && t.id) {
+          backfill.saved = false;
+          return bridge.data.update(t.id, { traducciones: t.traducciones }).then(function () {
+            backfill.saved = true;
+          }).catch(function (err) {
+            backfill.saveError = errorText(err);
+            toast('Los idiomas se completaron para esta vista, pero no se pudieron guardar: ' + errorText(err), 'error');
+          }).then(function () {
+            scheduleStoreChange();
+            renderBody();
+          });
+        }
+        if (backfill.added > 0 && state.readOnly) {
+          backfill.saved = false;
+          scheduleStoreChange();
+          renderBody();
+          toast('Idiomas completados solo para esta vista (solo lectura).', 'info');
+          return;
+        }
+        scheduleStoreChange();
+        renderBody();
+        if (!backfill.added && Object.keys(backfill.errors).length) toast('No se pudieron completar todos los idiomas.', 'error');
+      });
+    }
 
     var footer = el('div');
     footer.style.display = 'contents';
@@ -4263,13 +5201,15 @@ kbd{display:inline-flex;align-items:center;justify-content:center;min-width:18px
     footer.appendChild(copyAll);
     footer.appendChild(reuse);
 
+    renderBody();
     openSheet({
-      eyebrow: 'Detalle',
-      title: 'Traducción guardada',
+      eyebrow: 'Biblioteca',
+      title: 'Frase guardada',
       body: body,
       footer: footer,
       focus: '#sheet-close'
     });
+    if (missingTargetsForRecord(t).length) startBackfill();
   }
 
   function setFavButton(btn, on) {
@@ -4283,20 +5223,19 @@ kbd{display:inline-flex;align-items:center;justify-content:center;min-width:18px
 
   function copyRecordAll(t) {
     var parts = [];
-    LANGUAGES.forEach(function (l) {
-      var value = str(t[l.field]);
-      if (l.code === t.idiomaOrigen) return;
+    targetLanguagesFor(t.idiomaOrigen).forEach(function (l) {
+      var value = translationText(t, l.code);
       if (value) parts.push(l.short + ' · ' + l.name + '\n' + value);
     });
-    copyText(parts.join('\n\n'), 'Traducciones copiadas.');
+    copyText(parts.join('\n\n'), 'Versiones copiadas.');
   }
 
   function deleteTranslation(t) {
     if (state.readOnly) { toast('La sesión está en modo solo lectura.', 'info'); return; }
     askConfirm({
-      title: 'Eliminar traducción',
-      message: 'Se borrará del historial «' + truncate(t.textoOriginal, 120) + '». Esta acción no se puede deshacer.',
-      confirmLabel: 'Eliminar traducción',
+      title: 'Eliminar frase',
+      message: 'Se borrará de tu biblioteca «' + truncate(t.textoOriginal, 120) + '». Esta acción no se puede deshacer.',
+      confirmLabel: 'Eliminar frase',
       danger: true
     }).then(function (ok) {
       if (!ok) return null;
@@ -4309,9 +5248,9 @@ kbd{display:inline-flex;align-items:center;justify-content:center;min-width:18px
         }
         closeSheet();
         scheduleStoreChange();
-        toast('Traducción eliminada del historial.', 'success');
+        toast('Frase eliminada de tu biblioteca.', 'success');
       }).catch(function (err) {
-        toast('No se pudo eliminar la traducción: ' + errorText(err), 'error');
+        toast('No se pudo eliminar la frase: ' + errorText(err), 'error');
       });
     }).catch(function (err) {
       toast('No se pudo completar la acción: ' + errorText(err), 'error');
@@ -4328,7 +5267,7 @@ kbd{display:inline-flex;align-items:center;justify-content:center;min-width:18px
     clear(dom.translateAlert);
     goTo('traducir', false);
     dom.sourceText.value = str(t.textoOriginal);
-    updateLanguageChips();
+    buildLanguageChips();
     updateCategoryOptions();
     updateCharCount();
     updateTranslateDisabled();
@@ -4345,7 +5284,7 @@ kbd{display:inline-flex;align-items:center;justify-content:center;min-width:18px
         dom.sourceText.setSelectionRange(len, len);
       } catch (e) { /* noop */ }
     }, 160);
-    toast('Traducción cargada en el estudio.', 'success');
+    toast('Frase cargada en el estudio.', 'success');
   }
 
   /* ============================================================
